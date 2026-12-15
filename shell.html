@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PayMatch</title>
+<meta name="claude:search" content="A payout reconciliation dashboard in the style of an Indian fintech console: white sidebar navigation, summary cards for money at risk, filter chips and a payouts table with soft coloured status pills and a detail panel. It matches bank statements against payout files and an optional ledger report by UTR, amount and date, with separate Files and Columns screens. Files are read in the browser and nothing is stored. Similar to a payments or payouts dashboard.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Inter+Tight:wght@600;700&display=swap">
+<style>
+/* VOICE: a friendly, trustworthy payments console in the spirit of Indian fintech dashboards: roomy, calm, clear.
+   IDEA: a payouts dashboard: summary cards on top, then one table card of payouts to clear, filtered by chips.
+   PICTURE: the summary cards and the payouts table with soft status pills.
+   COLOUR and TYPE: light grey canvas, white cards, navy text, blue for actions, soft red/amber/green pills; Inter.
+   LAYOUT: white left sidebar with three screens; header with title and actions; cards; table card; slide-in detail panel. */
+:root{--bg:#f4f6fb;--card:#ffffff;--ink:#0b1f44;--mut:#66739a;--line:#e5e9f2;--line2:#d6dcea;--blue:#2563eb;--blue2:#1d4fd7;--bluebg:#eaf1ff;--red:#d92d20;--redbg:#fdeeec;--amb:#b25e09;--ambbg:#fff4e5;--grn:#0f8a5f;--grnbg:#e6f6ef;--gry:#5b6785;--grybg:#eef1f7}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 Inter,system-ui,sans-serif;font-feature-settings:"tnum" 1;overflow-x:clip}
+button,select,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border-radius:8px;border:1px solid var(--line2);background:#fff;min-height:38px;padding:0 14px;font-weight:600;font-size:13.5px;display:inline-flex;align-items:center;gap:7px;white-space:nowrap;transition:background .15s,border-color .15s,color .15s,box-shadow .15s}
+button:hover:not(:disabled){border-color:var(--blue);color:var(--blue)}
+button:disabled{opacity:.45;cursor:not-allowed}
+.pri{background:var(--blue);border-color:var(--blue);color:#fff;box-shadow:0 1px 2px rgba(37,99,235,.3)}.pri:hover:not(:disabled){background:var(--blue2);border-color:var(--blue2);color:#fff}
+.ghost{border-color:transparent;background:transparent;color:var(--mut)}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.ic{display:inline-flex;width:16px;height:16px;flex:none}.ic svg{width:16px;height:16px}
+.mono{font-variant-numeric:tabular-nums;letter-spacing:.01em}
+.sm{color:var(--mut);font-size:12.5px;overflow-wrap:anywhere}.blank{color:var(--mut);font-style:italic}.req{color:var(--red)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 1px 2px rgba(16,24,64,.04)}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.shell{display:grid;grid-template-columns:232px minmax(0,1fr);min-height:100vh}
+.side{background:#fff;border-right:1px solid var(--line);padding:18px 14px;display:flex;flex-direction:column;gap:4px;position:sticky;top:0;height:100vh}
+.brand{display:flex;align-items:center;gap:10px;font:700 19px "Inter Tight",sans-serif;padding:4px 8px 18px;letter-spacing:-.01em}
+.brand i{width:28px;height:28px;border-radius:8px;background:linear-gradient(135deg,#2563eb,#4f8bff);display:grid;place-items:center;color:#fff;font-style:normal;font-size:15px}
+.tabs{display:flex;flex-direction:column;gap:2px}
+.tabs button{justify-content:flex-start;border:0;background:transparent;color:var(--mut);min-height:40px;font-weight:500;font-size:14px;gap:10px}
+.tabs button:hover{background:#f4f6fb;color:var(--ink)}
+.tabs button[aria-selected=true]{background:var(--bluebg);color:var(--blue);font-weight:600}
+.bd{margin-left:auto;display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:var(--grybg);font-size:11.5px;color:var(--gry);font-weight:600}
+.bd.bad{background:var(--redbg);color:var(--red)}.bd.ok{background:var(--grnbg);color:var(--grn)}.bd:empty{display:none}
+.sfoot{margin-top:auto;display:flex;flex-direction:column;gap:10px}
+.lockt{display:flex;gap:10px;align-items:flex-start;font-size:12.5px;color:var(--mut);background:#f7f9fd;border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.lockt .ic{color:var(--grn);margin-top:1px}
+.mainc{padding:24px 28px 48px;max-width:1400px;width:100%}
+.hd{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:20px}
+.hd h1{margin:0;font:700 24px/1.2 "Inter Tight",sans-serif;letter-spacing:-.01em}
+.hd .sub{color:var(--mut);font-size:13.5px;margin-top:2px}
+.hd .grow{flex:1}
+.srcflag{font-size:12px;color:var(--blue);font-weight:600;background:var(--bluebg);padding:4px 10px;border-radius:999px}.srcflag:empty{display:none}
+.mtop{display:none}
+@media(max-width:900px){.shell{grid-template-columns:minmax(0,1fr)}.side{position:static;height:auto;flex-direction:row;align-items:center;padding:10px 12px;border-right:0;border-bottom:1px solid var(--line);gap:8px;overflow-x:auto}
+  .brand{padding:0 6px 0 0;font-size:17px}.brand span{display:none}.tabs{flex-direction:row}.tabs button{min-height:36px;padding:0 10px}.sfoot{margin:0 0 0 auto;flex-direction:row}.lockt{display:none}.mainc{padding:16px 14px 40px}}
+</style>
+<div class="shell">
+<aside class="side">
+  <div class="brand"><i>₹</i><span>PayMatch</span></div>
+  <nav class="tabs" role="tablist" aria-label="Screens">
+    <button role="tab" id="tbReview" data-view="review" aria-selected="true"><i class="ic" data-ic="grid"></i>Payouts</button>
+    <button role="tab" id="tbFiles" data-view="files" aria-selected="false"><i class="ic" data-ic="up"></i>Files <span class="bd" id="bdFiles"></span></button>
+    <button role="tab" id="tbCols" data-view="cols" aria-selected="false"><i class="ic" data-ic="cols"></i>Columns <span class="bd" id="bdCols"></span></button>
+  </nav>
+  <div class="sfoot">
+    <button id="bInstall" hidden><i class="ic" data-ic="app"></i><span>Install app</span></button>
+    <div class="lockt"><i class="ic" data-ic="shield"></i><span>Files are read in this tab only. Nothing is uploaded or stored.</span></div>
+  </div>
+</aside>
+<div class="mainc">
+
+<style>
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:16px}
+.kpi{padding:16px 18px;display:flex;flex-direction:column;gap:4px}
+.kpi>span{font-size:13px;color:var(--mut);display:flex;gap:8px;align-items:center}
+.kpi>span i{width:28px;height:28px;border-radius:8px;display:grid;place-items:center}
+.kpi b{font:700 26px/1.15 "Inter Tight",sans-serif;white-space:nowrap}
+.kpi small{color:var(--mut);font-size:12.5px}
+.kpi{cursor:pointer;transition:box-shadow .15s,border-color .15s}.kpi:hover{border-color:#cbd5e1;box-shadow:0 4px 14px rgba(15,23,42,.08)}.kpi:focus-visible{outline:2px solid #2563eb;outline-offset:2px}
+.kpi.risk b{color:var(--red)}.kpi.risk>span i{background:var(--redbg);color:var(--red)}
+.k2>span i{background:var(--ambbg);color:var(--amb)}.k3>span i{background:var(--grnbg);color:var(--grn)}.k4>span i{background:var(--bluebg);color:var(--blue)}
+.trendc{padding:14px 18px;margin-bottom:16px}.trendc b{font-size:13.5px}
+.tr{display:grid;grid-template-columns:90px minmax(0,1fr) 90px;gap:10px;align-items:center;margin-top:8px;font-size:13px}
+.tr .tb2{height:10px;background:#f0f2f8;border-radius:5px;overflow:hidden}.tr .tb2 i{display:block;height:100%;background:var(--red);border-radius:5px}.tr span:last-child{text-align:right;font-weight:600}
+.fixbar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;padding:14px 18px;margin-bottom:16px;background:var(--ambbg);border:1px solid #f6dcb4;border-radius:12px}
+.fixbar .ic{color:var(--amb)}.fixbar>span{flex:1 1 360px;font-size:13.5px}.fixbar b{color:#8a4a06}
+@media(max-width:1100px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.kpis{gap:10px}.kpi{padding:12px 14px}.kpi b{font-size:20px}}
+</style>
+<style>
+.tcard{overflow:hidden}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:14px 16px 12px;border-bottom:1px solid var(--line);scrollbar-width:thin}
+.ri{flex:none;border-radius:999px;min-height:34px;padding:0 12px;font-weight:500;font-size:13px;gap:8px;background:#fff;border:1px solid var(--line2);color:var(--ink)}
+.ri .rn{font-weight:600;color:var(--mut);font-size:12px;background:var(--grybg);border-radius:10px;padding:0 7px;line-height:20px}
+.ri.sel{background:var(--ink);border-color:var(--ink);color:#fff}.ri.sel .rn{background:rgba(255,255,255,.18);color:#fff}
+.ri:hover:not(.sel){border-color:var(--blue);color:var(--blue)}
+.dot{width:8px;height:8px;border-radius:50%;display:inline-block;flex:none}
+.d-high{background:var(--red)}.d-watch{background:#f0a23a}.d-info,.d-unx{background:#98a2bd}.d-ok{background:var(--grn)}.d-all{background:var(--blue)}
+.tbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line)}
+.tbar select,.tbar input{height:38px;border:1px solid var(--line2);border-radius:8px;background:#fff;padding:0 10px;font-size:13.5px}
+.srch{position:relative;flex:0 1 300px}.srch input{width:100%;padding-left:34px}.srch .ic{position:absolute;left:11px;top:11px;color:var(--mut)}
+.tbar .sp{flex:1}
+#fCat{display:none}
+.bulk{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:6px 8px 6px 14px;border-radius:10px;background:var(--bluebg);color:var(--blue);font-size:13px;font-weight:600}
+.bulk select,.bulk input{height:32px;border:1px solid #c9d8fb;border-radius:7px;font-size:13px;color:var(--ink);background:#fff}.bulk input{width:130px;padding:0 8px}
+.bulk button{min-height:32px;font-size:13px}
+.lbtn{position:relative;overflow:hidden;display:inline-flex;align-items:center;gap:7px;font-weight:600;font-size:13.5px;color:var(--mut);padding:0 10px;min-height:38px;border-radius:8px;cursor:pointer}.lbtn:hover{color:var(--blue);background:var(--bluebg)}
+.lbtn input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.tw{overflow:auto}
+table.g{width:100%;border-collapse:separate;border-spacing:0;font-size:13.5px}
+table.g th{position:sticky;top:0;z-index:2;background:#f8f9fc;text-align:left;font-weight:600;font-size:12.5px;color:var(--mut);padding:11px 14px;border-bottom:1px solid var(--line);white-space:nowrap}
+table.g td{padding:12px 14px;border-bottom:1px solid var(--line);white-space:nowrap;vertical-align:middle}
+table.g tbody tr:last-child td{border-bottom:0}
+table.g .n{text-align:right}
+table.g tbody tr{cursor:pointer;transition:background .1s}
+table.g tbody tr:hover td{background:#f8faff}
+table.g tbody tr.cur td{background:#eef4ff}
+table.g tbody tr.done td:not(.k){color:#a4adc4}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;font-size:12.5px;font-weight:600;line-height:1.5}
+.p-high{background:var(--redbg);color:var(--red)}.p-watch{background:var(--ambbg);color:var(--amb)}.p-info,.p-unx{background:var(--grybg);color:var(--gry)}.p-ok{background:var(--grnbg);color:var(--grn)}
+.nm{max-width:210px;overflow:hidden;text-overflow:ellipsis;font-weight:500}
+.id2{color:var(--mut);font-size:12.5px}
+.rk{color:var(--red);font-weight:700}
+.sst2{font-size:11.5px;color:var(--mut);font-weight:500;margin-top:1px}.sst2 i{font-style:italic}
+.ck{width:16px;height:16px;accent-color:var(--blue);cursor:pointer;margin:0;vertical-align:middle}
+select.fs{height:30px;border-radius:999px;border:1px solid transparent;font-size:12.5px;font-weight:600;padding:0 8px;appearance:auto}
+select.fs.s-Open{background:var(--redbg);color:var(--red)}select.fs.s-In{background:var(--ambbg);color:var(--amb)}select.fs.s-Resolved{background:var(--grnbg);color:var(--grn)}
+.own{max-width:120px;overflow:hidden;text-overflow:ellipsis;color:var(--mut)}
+.empty{padding:56px 20px;text-align:center;color:var(--mut)}.empty b{display:block;color:var(--ink);font-size:16px;margin-bottom:6px}.empty div{display:flex;gap:10px;justify-content:center;margin-top:16px}
+.foot{display:flex;gap:12px;align-items:center;padding:10px 16px;border-top:1px solid var(--line);font-size:12.5px;color:var(--mut)}
+.foot .keys{margin-left:auto}.foot kbd{font:11px Inter,sans-serif;border:1px solid var(--line2);border-bottom-width:2px;border-radius:5px;padding:0 5px;background:#fff;color:var(--ink)}
+.foot button{min-height:30px;padding:0 10px;font-size:12.5px}
+@media(max-width:1620px){.c-own{display:none}}
+@media(max-width:1540px){.c-utr{display:none}}
+@media(max-width:1380px){table.g td,table.g th{padding-inline:10px}.c-bank,.c-date{display:none}.nm{max-width:170px}}
+@media(max-width:1280px){#fCat{display:block}.chips{display:none}.foot .keys{display:none}.srch{flex:1 1 200px}
+  table.g thead{display:none}table.g tr{display:grid;grid-template-columns:26px minmax(0,1fr) auto;gap:6px 10px;padding:14px 16px;border-bottom:1px solid var(--line);align-items:center}table.g td{display:block;border:0;padding:0!important;white-space:normal}table.g td:first-child{grid-column:1;grid-row:1/4;align-self:start}table.g td.c-iss{grid-column:2;grid-row:1}table.g td.c-risk{grid-column:3;grid-row:1}table.g td.c-ben{grid-column:2;grid-row:2}table.g td.c-id{grid-column:3;grid-row:2;text-align:right}table.g td.c-fu{grid-column:2;grid-row:3}table.g td.c-utr,table.g td.c-date,table.g td.c-sys,table.g td.c-bank,table.g td.c-sst,table.g td.c-own{display:none}.nm{max-width:none}table.g tbody tr.cur{background:#eef4ff}table.g tbody tr.cur td{background:transparent}}
+</style>
+<section class="view" id="vReview">
+  <div class="hd"><div><h1>Payout reconciliation</h1><div class="sub" id="kPeriodLine">Statements cover <b id="kPeriod">–</b></div></div><span class="srcflag" id="srcFlag"></span><span class="grow"></span>
+    <button id="bCsv"><i class="ic" data-ic="dl"></i>Download CSV</button>
+    <button class="pri" id="bRep"><i class="ic" data-ic="doc"></i>Manager report</button></div>
+  <div class="kpis" aria-live="polite">
+    <div class="card kpi risk" role="button" tabindex="0" data-kpi="risk"><span><i class="ic" data-ic="alert"></i>Money at risk</span><b id="kRisk">–</b><small><span id="kAct">–</span> payouts need action</small></div>
+    <div class="card kpi k2" role="button" tabindex="0" data-kpi="watch"><span><i class="ic" data-ic="clock"></i>To watch</span><b id="kWatch">–</b><small>timing or ledger gaps, not at risk</small></div>
+    <div class="card kpi k3" role="button" tabindex="0" data-kpi="match"><span><i class="ic" data-ic="check"></i>Matched cleanly</span><b id="kMatch">–</b><small id="kMatchS">&nbsp;</small></div>
+    <div class="card kpi k4" role="button" tabindex="0" data-kpi="res"><span><i class="ic" data-ic="flag"></i>Resolved</span><b id="kRes">–</b><small>flagged payouts closed</small></div>
+  </div>
+  <div class="card trendc" id="trend" hidden></div>
+  <div class="fixbar" id="fixBar" hidden><i class="ic" data-ic="alert"></i><span><b id="fixN"></b> <span id="fixD"></span></span><button class="pri" id="bFix"><i class="ic" data-ic="dl"></i>Download fix file</button></div>
+  <div class="card tcard">
+    <div class="chips" id="rail" role="toolbar" aria-label="Categories"></div>
+    <div class="tbar">
+      <select id="fCat" aria-label="Category"></select>
+      <div class="srch"><i class="ic" data-ic="search"></i><input id="q" type="search" placeholder="Search name, payout ID, UTR or owner" aria-label="Search"></div>
+      <select id="fSt" aria-label="Follow-up status"><option value="all">All statuses</option><option value="open">Not resolved</option><option value="Resolved">Resolved</option></select>
+      <div class="bulk" id="bulk" hidden><span id="bulkN"></span>
+        <select id="bulkSt" aria-label="Set status"><option value="">Set status</option><option>Open</option><option>In progress</option><option>Resolved</option></select>
+        <input id="bulkOw" placeholder="Assign owner" maxlength="60" aria-label="Set owner">
+        <button class="pri" id="bulkGo">Apply</button><button id="bulkCsv">Download</button><button class="ghost" id="bulkX">Clear</button></div>
+      <span class="sp"></span>
+      <button class="ghost" id="bGloss"><i class="ic" data-ic="info"></i>What do these mean?</button>
+      <label class="lbtn" title="Load a CSV you downloaded earlier to bring back statuses, owners and notes"><i class="ic" data-ic="up"></i>Load progress<input type="file" id="fRestore" accept=".csv"></label>
+    </div>
+    <div class="tw"><table class="g" id="tbl"><thead><tr><th class="k"><input type="checkbox" class="ck" id="ckAll" aria-label="Select all flagged rows on this page"></th><th>Issue</th><th>Beneficiary</th><th>Payout ID</th><th class="c-utr">UTR / reference</th><th>Date</th><th class="n">System amount</th><th class="n">Bank amount</th><th class="n">At risk</th><th>Follow-up</th><th class="c-own">Owner</th></tr></thead><tbody id="tb"></tbody></table></div>
+    <div class="foot"><span id="pgInfo"></span><span id="pgBtns"><button id="pPrev">‹ Previous</button> <button id="pNext">Next ›</button></span><span class="keys"><kbd>↑</kbd> <kbd>↓</kbd> move · <kbd>Enter</kbd> open · <kbd>/</kbd> search</span></div>
+  </div>
+</section>
+
+<style>
+.ph{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:18px}
+.ph h1{margin:0;font:700 24px "Inter Tight",sans-serif;flex:1}
+.up{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.drop{position:relative;padding:20px;display:flex;flex-direction:column;gap:6px;min-height:170px;cursor:pointer;border:1.5px dashed var(--line2);background:#fff;border-radius:12px;transition:border-color .15s,background .15s}
+.drop:hover,.drop.on{border-color:var(--blue);background:#f8faff}.drop.has{border-style:solid;border-color:var(--line)}
+.drop input{position:absolute;inset:0;opacity:0;cursor:pointer;z-index:1}
+.drop .di{width:40px;height:40px;border-radius:10px;background:var(--bluebg);color:var(--blue);display:grid;place-items:center;margin-bottom:4px}.drop .di .ic,.drop .di svg{width:20px;height:20px}
+.drop b{font-size:15px}.drop .opt{font-weight:400;color:var(--mut)}.drop .meta{color:var(--mut);font-size:13px}
+.drop .pick{margin-top:auto;align-self:flex-start;display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 14px;border-radius:8px;background:var(--blue);color:#fff;font-weight:600;font-size:13px}
+.drop:focus-within{outline:2px solid var(--blue);outline-offset:2px}
+.fwrap{margin-top:16px;overflow:hidden}
+table.fl{width:100%;border-collapse:collapse;font-size:13.5px}
+table.fl th{text-align:left;font-size:12.5px;color:var(--mut);font-weight:600;padding:10px 14px;background:#f8f9fc;border-bottom:1px solid var(--line)}
+table.fl td{padding:11px 14px;border-bottom:1px solid var(--line)}table.fl tr:last-child td{border-bottom:0}
+table.fl td.n{text-align:right}table.fl button{min-height:30px;padding:0 10px;font-size:12.5px}
+.note{font-size:13px;color:var(--mut);margin:12px 0 0}
+.pwb{margin-top:14px;padding:16px 18px;border-radius:12px;border:1px solid #c9d8fb;background:#f6f9ff;display:flex;flex-direction:column;gap:10px}
+.pwr{display:flex;flex-wrap:wrap;gap:8px}.pwr input{height:38px;border:1px solid var(--line2);border-radius:8px;padding:0 12px;flex:1 1 220px}
+details.how{margin-top:16px;padding:14px 18px;color:var(--mut);font-size:13.5px}
+details.how summary{cursor:pointer;font-weight:600;color:var(--ink)}details.how li{margin:5px 0}
+.mapg{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:14px}
+.mcard{padding:16px 18px}
+.mcard.bad{border-color:#f5c2bd;box-shadow:0 0 0 3px #fdeeec}
+.mcard h3{margin:0;font-size:15px;overflow-wrap:anywhere}.mcard>p{margin:2px 0 12px}
+.fld{display:grid;grid-template-columns:10em minmax(0,1fr);gap:10px;align-items:start;margin-bottom:8px}
+.fld>span:first-child{padding-top:8px;font-size:13.5px}
+.fld select{height:36px;width:100%;border:1px solid var(--line2);border-radius:8px;background:#fff;padding:0 8px;font-size:13.5px}
+.fld.miss select{border-color:var(--red)}
+.sug{margin-top:5px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:12.5px;color:var(--red)}.sug button{min-height:28px;padding:0 10px;font-size:12.5px}
+#mapMsg{color:var(--red);font-size:13.5px;font-weight:600}
+@media(max-width:1000px){.up{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.fld{grid-template-columns:minmax(0,1fr)}.fld>span:first-child{padding-top:0}}
+</style>
+<section class="view" id="vFiles" hidden>
+  <div class="ph"><h1>Files</h1><button id="bSample"><i class="ic" data-ic="play"></i>Try sample data</button><button id="bTpl"><i class="ic" data-ic="dl"></i>Payout file template</button><button class="ghost" id="bClear"><i class="ic" data-ic="x"></i>Clear all</button></div>
+  <div class="up">
+    <label class="drop" id="dBank"><input type="file" id="fBank" multiple accept=".csv,.txt,.xlsx,.xls,.pdf"><span class="di"><i class="ic" data-ic="bank"></i></span><b>Bank statements</b><span class="meta" id="mBank"></span><span class="pick"><i class="ic" data-ic="up"></i>Add statements</span></label>
+    <label class="drop" id="dPay"><input type="file" id="fPay" multiple accept=".csv,.txt,.xlsx,.xls,.pdf"><span class="di"><i class="ic" data-ic="send"></i></span><b>Payout files</b><span class="meta" id="mPay"></span><span class="pick"><i class="ic" data-ic="up"></i>Add payout files</span></label>
+    <label class="drop" id="dLed"><input type="file" id="fLed" multiple accept=".csv,.txt,.xlsx,.xls,.pdf"><span class="di"><i class="ic" data-ic="book"></i></span><b>Ledger report <span class="opt">(optional)</span></b><span class="meta" id="mLed"></span><span class="pick"><i class="ic" data-ic="up"></i>Add ledger</span></label>
+  </div>
+  <p class="sm" style="margin:10px 0 0">CSV, Excel (.xlsx, .xls) or PDF with selectable text, up to 25 MB each. Password-protected PDFs work; scanned PDFs don't.</p>
+  <form class="pwb" id="pwBox" hidden><label for="pw"><b id="pwFor"></b> is password-protected. The password is usually explained in the statement email.</label><span class="pwr"><input id="pw" type="password" autocomplete="off" placeholder="PDF password"><button class="pri" type="submit"><i class="ic" data-ic="lock"></i>Unlock and read</button><button class="ghost" type="button" id="pwSkip">Skip this file</button></span><span id="pwErr" class="req"></span><span class="sm">The password is used once to open the file in this tab and is not kept.</span></form>
+  <div id="files"></div>
+  <p class="note" id="srcNote"></p>
+  <details class="card how"><summary>How matching works</summary><ul>
+    <li>The bank statements are the source of truth. Each payout is matched to a bank debit by its UTR, found in the reference column or the narration.</li>
+    <li>With no UTR match, a payout matches a debit of the same amount dated within ±1 day, preferring one whose narration names the beneficiary or account.</li>
+    <li>One bank debit can cover many payouts (a bulk or salary run): payouts with the same batch ID, or all unmatched payouts on one day, match a debit equal to their total.</li>
+    <li>A credit with the same UTR, or a return credit for the same amount within 7 days that names the beneficiary, marks a reversal.</li>
+    <li>Bank debits that look like charges or GST are grouped separately. An amount difference that equals a round charge plus 18% GST is pointed out.</li>
+    <li>With a ledger report, each payout is looked up by UTR or payout ID, then by amount, date (±3 days) and vendor name.</li>
+    <li>Money at risk counts only the six red categories. Rows to watch, bank charges and bank-only debits are shown but not counted.</li>
+    <li>Bank layouts are recognised from column names and the statement header (HDFC, Axis, ICICI, SBI, Kotak, IDFC FIRST, Yes Bank, AU, South Indian Bank, CSB).</li>
+    <li>Nothing is saved. Closing or refreshing the tab clears every file, result, status and note. Download the CSV to keep your progress.</li>
+  </ul></details>
+</section>
+
+<section class="view" id="vCols" hidden>
+  <div class="ph"><h1 id="mapSum">Columns</h1><span id="mapMsg"></span><button class="pri" id="bRun"><i class="ic" data-ic="run"></i>Run reconciliation</button></div>
+  <div class="mapg" id="mapG"></div>
+</section>
+</div></div>
+
+<style>
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(520px,100vw);background:#fff;border-left:1px solid var(--line);box-shadow:-16px 0 40px rgba(11,31,68,.12);z-index:25;display:flex;flex-direction:column}
+.dwh{display:flex;align-items:center;gap:8px;padding:16px 20px;border-bottom:1px solid var(--line)}
+.dwh b{flex:1;font-size:15px;display:flex;gap:8px;align-items:center}
+.dwh button{min-height:34px;padding:0 10px}
+.dwb{flex:1;overflow:auto;padding:18px 20px 28px;display:flex;flex-direction:column;gap:16px}
+.dwrisk{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 16px;border-radius:12px;background:#f8f9fc}
+.dwrisk b{font:700 26px "Inter Tight",sans-serif;color:var(--red)}.dwrisk b.z{color:var(--ink)}
+.mean{padding:12px 14px;border-radius:10px;background:var(--bluebg);font-size:13.5px;color:#1e3a8a}
+.why{font-size:13.5px}.why b{display:block;margin-top:6px}
+.seg{display:flex;gap:6px}
+.seg button{flex:1;border-radius:999px;min-height:36px;justify-content:center;font-weight:600}
+.seg button[aria-pressed=true].s-Open{background:var(--redbg);color:var(--red);border-color:#f5c2bd}.seg button[aria-pressed=true].s-In{background:var(--ambbg);color:var(--amb);border-color:#f6dcb4}.seg button[aria-pressed=true].s-Resolved{background:var(--grnbg);color:var(--grn);border-color:#b6e3cf}
+.fuf{display:grid;gap:10px}.fuf label{display:grid;gap:4px;font-size:12.5px;color:var(--mut);font-weight:500}
+.fuf input,.fuf textarea{border:1px solid var(--line2);border-radius:8px;padding:9px 11px;font-size:14px;color:var(--ink)}
+.fuf textarea{min-height:72px;resize:vertical}
+.cmp{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.cmp section{border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.cmp h4,.dwb h4{margin:0 0 8px;font-size:13px;color:var(--mut);font-weight:600}
+.cmp dl{margin:0;display:grid;grid-template-columns:5.8em minmax(0,1fr);gap:4px 10px;font-size:13px}.cmp dt{color:var(--mut)}.cmp dd{margin:0;overflow-wrap:anywhere}
+.mm{display:flex;flex-direction:column;gap:6px}.mm select{height:36px;border:1px solid var(--blue);border-radius:8px;background:#fff;font-size:13px;max-width:100%}
+.dwf{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 20px;border-top:1px solid var(--line)}
+.gl dl{margin:0;display:grid;gap:12px}.gl dt{font-weight:600;display:flex;gap:8px;align-items:center}.gl dd{margin:3px 0 0 16px;color:var(--mut)}
+.scrim{position:fixed;inset:0;background:rgba(11,31,68,.18);z-index:24}
+@media(max-width:560px){.cmp{grid-template-columns:minmax(0,1fr)}}
+</style>
+<div class="scrim" id="scrim" hidden></div>
+<aside class="drawer" id="drawer" hidden aria-label="Payout details"><div class="dwh"><b id="dwT"></b><button class="ghost" id="dwX" aria-label="Close panel"><i class="ic" data-ic="x"></i></button></div><div class="dwb" id="dwBody"></div><div class="dwf" id="dwF"><button id="dwPrev">‹ Previous</button><span class="sm" id="dwPos"></span><button id="dwNext">Next ›</button></div></aside>
+
+<style>
+.ov{position:fixed;inset:0;z-index:30;background:rgba(11,31,68,.4);display:flex;align-items:flex-start;justify-content:center;padding:28px 12px}
+.ovp{background:#fff;border-radius:16px;width:min(860px,100%);max-height:calc(100vh - 56px);overflow:hidden;box-shadow:0 24px 64px rgba(11,31,68,.25);display:flex;flex-direction:column}
+.ovh{flex:none;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px 22px;border-bottom:1px solid var(--line)}.ovh h2{margin:0;font:700 18px "Inter Tight",sans-serif}
+.ovf{flex:none;display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:14px 22px;border-top:1px solid var(--line)}
+.rp{padding:22px;display:flex;flex-direction:column;gap:18px;overflow:auto;flex:1 1 auto}
+.rp h3{margin:0;font:700 20px "Inter Tight",sans-serif;color:var(--blue)}.rp h4{margin:0 0 8px;font-size:14px}.rp p{margin:0}
+.kp{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.kp div{background:#f8f9fc;border:1px solid var(--line);border-radius:10px;padding:12px 14px;font-size:12.5px;color:var(--mut)}.kp b{display:block;font:700 20px "Inter Tight",sans-serif;color:var(--ink);white-space:nowrap}.kp .rk b{color:var(--red)}
+.rt{width:100%;border-collapse:collapse;font-size:13.5px}.rt th{text-align:left;color:var(--mut);font-size:12.5px;font-weight:600;background:#f8f9fc;padding:8px 10px;border-bottom:1px solid var(--line)}.rt td{padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}.rt .n{text-align:right;white-space:nowrap}
+.rp ul{margin:0;padding-left:18px}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:10px;font-size:13.5px;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90vw;z-index:40;box-shadow:0 8px 24px rgba(11,31,68,.25)}
+.toast.on{opacity:1}
+</style>
+<div class="ov" id="rep" hidden role="dialog" aria-modal="true" aria-labelledby="repT"><div class="ovp">
+  <div class="ovh"><h2 id="repT">Manager report</h2><button class="ghost" id="repX"><i class="ic" data-ic="x"></i>Close</button></div>
+  <div class="rp" id="repBody"></div>
+  <div class="ovf"><button class="pri" id="repPdf"><i class="ic" data-ic="dl"></i>Download PDF</button><button id="repCopy"><i class="ic" data-ic="copy"></i>Copy as text</button><span class="sm" id="repMsg"></span></div>
+</div></div>
+<div class="toast" id="toast" role="status"></div>
