@@ -80,6 +80,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .kpi>span i{width:28px;height:28px;border-radius:8px;display:grid;place-items:center}
 .kpi b{font:700 26px/1.15 "Inter Tight",sans-serif;white-space:nowrap}
 .kpi small{color:var(--mut);font-size:12.5px}
+.utrv{margin-right:4px}.cp{box-sizing:border-box;border:1px solid var(--line);background:#fff;border-radius:6px;width:26px!important;height:26px!important;min-height:0;line-height:1;padding:0;margin-left:4px;cursor:pointer;color:var(--mut);display:inline-grid;place-items:center;vertical-align:middle}.cp svg{width:14px;height:14px}.cp:hover{color:#2563eb;border-color:#bfd3ff}
 .kpi{cursor:pointer;transition:box-shadow .15s,border-color .15s}.kpi:hover{border-color:#cbd5e1;box-shadow:0 4px 14px rgba(15,23,42,.08)}.kpi:focus-visible{outline:2px solid #2563eb;outline-offset:2px}
 .kpi.risk b{color:var(--red)}.kpi.risk>span i{background:var(--redbg);color:var(--red)}
 .k2>span i{background:var(--ambbg);color:var(--amb)}.k3>span i{background:var(--grnbg);color:var(--grn)}.k4>span i{background:var(--bluebg);color:var(--blue)}
@@ -135,7 +136,7 @@ select.fs.s-Open{background:var(--redbg);color:var(--red)}select.fs.s-In{backgro
 .foot .keys{margin-left:auto}.foot kbd{font:11px Inter,sans-serif;border:1px solid var(--line2);border-bottom-width:2px;border-radius:5px;padding:0 5px;background:#fff;color:var(--ink)}
 .foot button{min-height:30px;padding:0 10px;font-size:12.5px}
 @media(max-width:1620px){.c-own{display:none}}
-@media(max-width:1540px){.c-utr{display:none}}
+
 @media(max-width:1380px){table.g td,table.g th{padding-inline:10px}.c-bank,.c-date{display:none}.nm{max-width:170px}}
 @media(max-width:1280px){#fCat{display:block}.chips{display:none}.foot .keys{display:none}.srch{flex:1 1 200px}
   table.g thead{display:none}table.g tr{display:grid;grid-template-columns:26px minmax(0,1fr) auto;gap:6px 10px;padding:14px 16px;border-bottom:1px solid var(--line);align-items:center}table.g td{display:block;border:0;padding:0!important;white-space:normal}table.g td:first-child{grid-column:1;grid-row:1/4;align-self:start}table.g td.c-iss{grid-column:2;grid-row:1}table.g td.c-risk{grid-column:3;grid-row:1}table.g td.c-ben{grid-column:2;grid-row:2}table.g td.c-id{grid-column:3;grid-row:2;text-align:right}table.g td.c-fu{grid-column:2;grid-row:3}table.g td.c-utr,table.g td.c-date,table.g td.c-sys,table.g td.c-bank,table.g td.c-sst,table.g td.c-own{display:none}.nm{max-width:none}table.g tbody tr.cur{background:#eef4ff}table.g tbody tr.cur td{background:transparent}}
@@ -145,10 +146,10 @@ select.fs.s-Open{background:var(--redbg);color:var(--red)}select.fs.s-In{backgro
     <button id="bCsv"><i class="ic" data-ic="dl"></i>Download CSV</button>
     <button class="pri" id="bRep"><i class="ic" data-ic="doc"></i>Manager report</button></div>
   <div class="kpis" aria-live="polite">
-    <div class="card kpi risk" role="button" tabindex="0" data-kpi="risk"><span><i class="ic" data-ic="alert"></i>Money at risk</span><b id="kRisk">–</b><small><span id="kAct">–</span> payouts need action</small></div>
+    <div class="card kpi risk" role="button" tabindex="0" data-kpi="risk"><span><i class="ic" data-ic="alert"></i>Money at risk</span><b id="kRisk">–</b><small><span id="kAct">–</span> need action · <span id="kFlag">–</span> errors in total</small></div>
     <div class="card kpi k2" role="button" tabindex="0" data-kpi="watch"><span><i class="ic" data-ic="clock"></i>To watch</span><b id="kWatch">–</b><small>timing or ledger gaps, not at risk</small></div>
     <div class="card kpi k3" role="button" tabindex="0" data-kpi="match"><span><i class="ic" data-ic="check"></i>Matched cleanly</span><b id="kMatch">–</b><small id="kMatchS">&nbsp;</small></div>
-    <div class="card kpi k4" role="button" tabindex="0" data-kpi="res"><span><i class="ic" data-ic="flag"></i>Resolved</span><b id="kRes">–</b><small>flagged payouts closed</small></div>
+    <div class="card kpi k4" role="button" tabindex="0" data-kpi="res"><span><i class="ic" data-ic="flag"></i>Resolved</span><b id="kRes">–</b><small>errors closed</small></div>
   </div>
   <div class="card trendc" id="trend" hidden></div>
   <div class="fixbar" id="fixBar" hidden><i class="ic" data-ic="alert"></i><span><b id="fixN"></b> <span id="fixD"></span></span><button class="pri" id="bFix"><i class="ic" data-ic="dl"></i>Download fix file</button></div>
@@ -166,7 +167,7 @@ select.fs.s-Open{background:var(--redbg);color:var(--red)}select.fs.s-In{backgro
       <button class="ghost" id="bGloss"><i class="ic" data-ic="info"></i>What do these mean?</button>
       <label class="lbtn" title="Load a CSV you downloaded earlier to bring back statuses, owners and notes"><i class="ic" data-ic="up"></i>Load progress<input type="file" id="fRestore" accept=".csv"></label>
     </div>
-    <div class="tw"><table class="g" id="tbl"><thead><tr><th class="k"><input type="checkbox" class="ck" id="ckAll" aria-label="Select all flagged rows on this page"></th><th>Issue</th><th>Beneficiary</th><th>Payout ID</th><th class="c-utr">UTR / reference</th><th>Date</th><th class="n">System amount</th><th class="n">Bank amount</th><th class="n">At risk</th><th>Follow-up</th><th class="c-own">Owner</th></tr></thead><tbody id="tb"></tbody></table></div>
+    <div class="tw"><table class="g" id="tbl"><thead><tr><th class="k"><input type="checkbox" class="ck" id="ckAll" aria-label="Select all flagged rows on this page"></th><th class="c-utr">UTR id</th><th>Issue</th><th>Beneficiary</th><th>Payout ID</th><th>Date</th><th class="n">System amount</th><th class="n">Bank amount</th><th class="n">At risk</th><th>Follow-up</th><th class="c-own">Owner</th></tr></thead><tbody id="tb"></tbody></table></div>
     <div class="foot"><span id="pgInfo"></span><span id="pgBtns"><button id="pPrev">‹ Previous</button> <button id="pNext">Next ›</button></span><span class="keys"><kbd>↑</kbd> <kbd>↓</kbd> move · <kbd>Enter</kbd> open · <kbd>/</kbd> search</span></div>
   </div>
 </section>
@@ -225,7 +226,7 @@ details.how summary{cursor:pointer;font-weight:600;color:var(--ink)}details.how 
     <li>With a ledger report, each payout is looked up by UTR or payout ID, then by amount, date (±3 days) and vendor name.</li>
     <li>Money at risk counts only the six red categories. Rows to watch, bank charges and bank-only debits are shown but not counted.</li>
     <li>Bank layouts are recognised from column names and the statement header (HDFC, Axis, ICICI, SBI, Kotak, IDFC FIRST, Yes Bank, AU, South Indian Bank, CSB).</li>
-    <li>Nothing is saved. Closing or refreshing the tab clears every file, result, status and note. Download the CSV to keep your progress.</li>
+    <li>Work is saved in this browser until you clear it with Clear. Files are read here and never uploaded. Download the CSV to keep a copy.</li>
   </ul></details>
 </section>
 
@@ -281,7 +282,7 @@ details.how summary{cursor:pointer;font-weight:600;color:var(--ink)}details.how 
 <div class="ov" id="rep" hidden role="dialog" aria-modal="true" aria-labelledby="repT"><div class="ovp">
   <div class="ovh"><h2 id="repT">Manager report</h2><button class="ghost" id="repX"><i class="ic" data-ic="x"></i>Close</button></div>
   <div class="rp" id="repBody"></div>
-  <div class="ovf"><button class="pri" id="repPdf"><i class="ic" data-ic="dl"></i>Download PDF</button><button id="repCopy"><i class="ic" data-ic="copy"></i>Copy as text</button><span class="sm" id="repMsg"></span></div>
+  <div class="ovf"><button class="pri" id="repPdf"><i class="ic" data-ic="dl"></i>Download PDF</button><button id="repCopy"><i class="ic" data-ic="copy"></i>Copy as text</button><button id="repLock" type="button">Lock run</button><button id="repAudit" type="button">Download audit log</button><span class="sm" id="repMsg"></span></div>
 </div></div>
 <div class="toast" id="toast" role="status"></div>
 
@@ -537,12 +538,13 @@ const CAT={
   nodebit:{l:'System success, bank not debited',sev:'high',act:'Inform the vendor; re-initiate the payout',why:'Your system says paid, but the money never left the bank account. The vendor has not received it.'},
   dup:{l:'Duplicate',sev:'high',act:'Confirm with the vendor; recover the extra amount',why:'The same vendor received the same amount twice within a day. One of the payments is probably extra.'},
   amt:{l:'Amount mismatch',sev:'high',act:'Book the charge; check if the difference is unexplained',why:'The bank debited a different amount from your system. Often the difference is bank charges and GST; otherwise money is missing.'},
+  failnd:{l:'Failed in system, no bank debit',sev:'watch',act:'Confirm the payout was not sent, then mark it resolved',why:'The system shows this payout as failed and the bank has no debit for it. Nothing is at risk, but it is not a clean match.'},
   pend:{l:'System only (timing)',sev:'watch',act:'Recheck with the next statement; escalate after 2 days',why:'Not on the statement yet. Payouts often reach the bank statement a day later (T+1). Not counted as at risk.'},
   noled:{l:'Paid, not booked in ledger',sev:'watch',act:'Book the payment in the ledger',why:'The bank paid it and your payout system says success, but the ledger report has no entry, so your books are incomplete.'},
   chg:{l:'Bank charges and GST',sev:'info',act:'Book as bank charges and input GST',why:'Debits the bank made for its own fees, and GST on them. There is no payout record; they belong in your expense books.'},
   bank:{l:'Bank only',sev:'unx',act:'Find the owner; add it to the records',why:'Money left the account with no matching payout record, such as a manual net-banking payment. Someone needs to explain it.'},
   ok:{l:'Matched',sev:'ok',act:'No action',why:'The bank and your payout system agree.'}};
-const ORDER=['nostat','failed','rev','nodebit','dup','amt','pend','noled','chg','bank','ok'];
+const ORDER=['nostat','failed','rev','nodebit','dup','amt','failnd','pend','noled','chg','bank','ok'];
 const HIGH=ORDER.filter(k=>CAT[k].sev==='high');
 const isHigh=r=>CAT[r.cat].sev==='high',isFlag=r=>r.cat!=='ok';
 
@@ -554,20 +556,20 @@ function reconcile(B,P,L){
   const debT=new Map(),creT=new Map();
   for(const b of B){const mp=b.dr?debT:creT;for(const t of b.toks){if(!mp.has(t))mp.set(t,[]);mp.get(t).push(b);}}
   const used=new Set(),rs=P.map(p=>({p,b:null,how:'',rev:null,bulk:null})),extra=[];
-  for(const r of rs){const u=S.force.get(r.p.uid);if(!u)continue;const b=bByUid.get(u);if(b&&b.dr&&!used.has(b)){r.b=b;used.add(b);r.how='manual';}}
+  for(const r of rs){const u=S.force.get(r.p.uid);if(!u)continue;const b=bByUid.get(u);if(b&&b.dr&&!used.has(b)){r.b=b;used.add(b);r.how='manual';r.conf=100;}}
   for(const r of rs){if(r.b)continue;const u=r.p.utr;if(u.length<6)continue;
     const ds=(debT.get(u)||[]).filter(b=>!used.has(b)&&!blocked(r.p,b));
-    if(ds.length){r.b=ds[0];used.add(ds[0]);r.how='UTR';for(const d of ds.slice(1)){used.add(d);extra.push({p:r.p,b:d});}}}
+    if(ds.length){r.b=ds[0];used.add(ds[0]);r.how='UTR';r.conf=100;for(const d of ds.slice(1)){used.add(d);extra.push({p:r.p,b:d});}}}
   for(const r of rs){const u=r.p.utr;if(u.length>=6){const cs=creT.get(u);if(cs)r.rev=cs[0];}}
   const byAmt=new Map();for(const b of B){if(!b.dr)continue;const k=Math.round(b.dr*100);if(!byAmt.has(k))byAmt.set(k,[]);byAmt.get(k).push(b);}
   for(const r of rs){if(r.b||r.p.date==null||r.p.utr.length>=6)continue;
-    const c=(byAmt.get(Math.round(r.p.amount*100))||[]).filter(b=>!used.has(b)&&!blocked(r.p,b)&&Math.abs(b.date-r.p.date)<=1);if(!c.length)continue;
     const nm=firstWord(r.p.name),ac=r.p.acct.slice(-4);
+    const c=(byAmt.get(Math.round(r.p.amount*100))||[]).filter(b=>!used.has(b)&&!blocked(r.p,b)&&Math.abs(b.date-r.p.date)<=1&&((ac.length===4&&b.narr.toUpperCase().includes(ac))||(nm&&b.narr.toUpperCase().includes(nm))));if(!c.length)continue;
     const sc=b=>{const n=b.narr.toUpperCase();let s=-Math.abs(b.date-r.p.date);if(ac.length===4&&n.includes(ac))s+=3;if(nm&&n.includes(nm))s+=2;return s;};
-    c.sort((a,b)=>sc(b)-sc(a));r.b=c[0];used.add(c[0]);r.how='amount + date';}
+    c.sort((a,b)=>sc(b)-sc(a));r.b=c[0];used.add(c[0]);r.how='amount + date';const bnC=r.b.narr.toUpperCase();r.conf=Math.min(95,60+(ac.length===4&&bnC.includes(ac)?20:0)+(nm&&bnC.includes(nm)?15:0));}
   /* bulk debits: one debit, many payouts */
   const unP=rs.filter(r=>!r.b&&r.p.st!=='failed'&&r.p.date!=null);
-  const setBulk=(g,b)=>{used.add(b);const tot=g.reduce((a,r)=>a+r.p.amount,0);for(const r of g){r.b=b;r.how='bulk debit';r.bulk={n:g.length,tot};}};
+  const setBulk=(g,b)=>{used.add(b);const tot=g.reduce((a,r)=>a+r.p.amount,0);for(const r of g){r.b=b;r.how='bulk debit';r.conf=90;r.bulk={n:g.length,tot};}};
   const bt=new Map();for(const r of unP){const k=normUtr(r.p.batch);if(k.length>=3){if(!bt.has(k))bt.set(k,[]);bt.get(k).push(r);}}
   for(const [k,g] of bt){if(g.length<2)continue;const tot=g.reduce((a,r)=>a+r.p.amount,0),d=Math.min(...g.map(r=>r.p.date));
     const c=B.find(b=>b.dr&&!used.has(b)&&Math.abs(b.dr-tot)<0.01&&(b.date>=d-1&&b.date<=d+2||normUtr(b.narr+b.ref).includes(k)));if(c)setBulk(g,c);}
@@ -594,11 +596,11 @@ function reconcile(B,P,L){
       if(cat!=='ok'&&r.how==='amount + date')why+=' (matched on amount and date, no UTR)';
       if(cat!=='ok'&&r.how==='manual')why+=' (matched by hand)';
     }else{
-      if(p.st==='failed'){why='Failed in system and not debited by the bank';}
-      else if(p.st==='success'&&!(bankMax!=null&&p.date!=null&&p.date>=bankMax)){cat='nodebit';risk=p.amount;why='System status is '+q(p.raw)+', but the statements for '+fmtD(bankMin)+' to '+fmtD(bankMax)+' have no matching debit';}
-      else{cat='pend';why=p.date!=null&&bankMax!=null&&p.date>=bankMax?'Dated '+fmtD(p.date)+', on or after the last statement day; likely a T+1 gap':'System status is '+q(p.raw)+' and the bank has not debited it yet';}
+      if(p.st==='failed'){cat='failnd';why='Failed in system and not debited by the bank. Nothing is at risk, but it is not a clean match.';}
+      else if(p.st==='success'&&!(bankMax!=null&&p.date!=null&&(p.date>=bankMax||p.date<bankMin))){cat='nodebit';risk=p.amount;why='System status is '+q(p.raw)+', but the statements for '+fmtD(bankMin)+' to '+fmtD(bankMax)+' have no matching debit';}
+      else{cat='pend';why=p.date!=null&&bankMin!=null&&p.date<bankMin?'Dated '+fmtD(p.date)+', before the first statement day ('+fmtD(bankMin)+'). Upload the statement that covers it to check.':p.date!=null&&bankMax!=null&&p.date>=bankMax?'Dated '+fmtD(p.date)+', on or after the last statement day; likely a T+1 gap':'System status is '+q(p.raw)+' and the bank has not debited it yet';}
     }
-    out.push({cat,p,b,risk,why,how:b?r.how:'',rev:r.rev,bulk:r.bulk});}
+    out.push({cat,p,b,risk,why:b&&r.conf!=null?why+' (confidence '+r.conf+'%)':why,how:b?r.how:'',rev:r.rev,bulk:r.bulk,conf:b?r.conf:null});}
   for(const e of extra)out.push({cat:'dup',p:e.p,b:e.b,how:'UTR',risk:e.b.dr,why:'UTR '+e.p.utrRaw+' is debited more than once in the statements'});
   for(const b of B)if(b.dr&&!used.has(b)){const chg=/CHARGE|CHRG|CHG|\bGST\b|\bFEE|COMMISSION|SERVICE TAX|\bSMS\b/i.test(b.narr);
     out.push({cat:chg?'chg':'bank',p:null,b,risk:b.dr,why:chg?'Bank fee or GST: '+b.narr:'Debit with no payout record'});}
@@ -620,6 +622,10 @@ function reconcile(B,P,L){
 
 /* ---------- state ---------- */
 const S={files:{bank:[],pay:[],led:[]},res:null,sample:false,filter:'errors',st:'all',page:0,q:'',open:null,queue:[],pend:null,sel:new Set(),force:new Map(),block:new Set(),nid:1};
+S.audit=[];S.locked=false;S.runId=null;
+function log(a){S.audit.push({at:new Date().toISOString(),run:S.runId||'',action:a});if(S.audit.length>2000)S.audit.shift();}
+function lockedNow(){if(S.locked){toast('This run is locked. Unlock it to make changes.');return true;}return false;}
+function paintLock(){const b=$('#repLock');if(b)b.textContent=S.locked?'Unlock run':'Lock run';}
 const TRK={},MEM={};
 const trk=r=>TRK[r.ref]||(TRK[r.ref]={st:'Open',owner:'',note:''});
 const STS=['Open','In progress','Resolved'];
@@ -635,7 +641,7 @@ async function saveFile(filename,data,okMsg){
   toast('Downloads are not available in this view');return false;}
 
 /* ---------- workspace UI ---------- */
-const SHORT={nostat:'Bank paid, status pending',failed:'Bank paid, system failed',rev:'Reversed by bank',nodebit:'Not debited by bank',dup:'Duplicate',amt:'Amount differs',pend:'Not on statement yet',noled:'Not in ledger',chg:'Charges and GST',bank:'Bank only',ok:'Matched'};
+const SHORT={nostat:'Bank paid, status pending',failed:'Bank paid, system failed',rev:'Reversed by bank',nodebit:'Not debited by bank',dup:'Duplicate',amt:'Amount differs',failnd:'Failed, no bank debit',pend:'Not on statement yet',noled:'Not in ledger',chg:'Charges and GST',bank:'Bank only',ok:'Matched'};
 const inrC=n=>{n=n||0;if(n>=1e7)return '₹'+(n/1e7).toFixed(2)+' Cr';if(n>=1e5)return '₹'+(n/1e5).toFixed(2)+' L';return inr(n);};
 const SIDE_LBL={bank:'Statement',pay:'Payout file',led:'Ledger'};
 const DEF_META={bank:'One or more. Add every account and day you pay from.',pay:'Exports from your payout tool or ERP (SAP, Tally, Zoho).',led:'Vendor payments from your books. Confirms missing statuses and finds payments not booked.'};
@@ -676,8 +682,8 @@ function render(){
   persist();
   const R=S.res;if(!R)return;const s=sum(R.rows);
   const risk=HIGH.reduce((a,k)=>a+s[k].v,0),nAct=HIGH.reduce((a,k)=>a+s[k].n,0),payRows=payCount(R);
-  const nFlag=R.rows.filter(isFlag).length;const fl=R.rows.filter(isHigh),res=fl.filter(r=>trk(r).st==='Resolved').length;
-  $('#kRisk').textContent=inr(risk);$('#kAct').textContent=String(nAct);
+  const nFlag=R.rows.filter(isFlag).length;const fl=R.rows.filter(isFlag),res=fl.filter(r=>trk(r).st==='Resolved').length;
+  $('#kRisk').textContent=inr(risk);$('#kAct').textContent=String(nAct);$('#kFlag').textContent=String(nFlag);
   $('#kRes').textContent=res+' of '+fl.length;
   $('#kMatch').textContent=Math.round(s.ok.n/Math.max(1,payRows)*100)+'%';$('#kMatchS').textContent=s.ok.n+' of '+payRows+' payouts agree with the bank';
   $('#kWatch').textContent=String(s.pend.n+s.noled.n);
@@ -702,6 +708,13 @@ function render(){
 }
 const PG=100;
 let VIS=[];
+function utrCell(r){const p=r.p,b=r.b;const v=p?(p.utrRaw||''):(b?.ref||'');
+  if(!v)return '<span class="sm">'+(r.bulk?'bulk debit':'—')+'</span>';
+  return '<span class="utrv">'+esc(v)+'</span><button type="button" class="cp" data-copy="'+esc(v)+'" aria-label="Copy UTR '+esc(v)+'" title="Copy UTR">'+icon('copy')+'</button>';}
+function fallbackCopy(v,done){const t=document.createElement('textarea');t.value=v;t.setAttribute('readonly','');t.style.position='fixed';t.style.opacity='0';document.body.appendChild(t);t.select();let ok=false;try{ok=document.execCommand('copy');}catch(e){}t.remove();ok?done():toast('Could not copy here. Select the UTR and copy it.');}
+function copyText(v){const done=()=>toast('UTR copied: '+v);
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(v).then(done,()=>fallbackCopy(v,done));}else fallbackCopy(v,done);}
+document.addEventListener('click',e=>{const c=e.target.closest('[data-copy]');if(!c)return;e.preventDefault();e.stopPropagation();copyText(c.dataset.copy);},true);
 function renderTable(){
   persist();
   const rows=filtered(),pages=Math.max(1,Math.ceil(rows.length/PG));S.page=Math.min(S.page,pages-1);
@@ -709,10 +722,10 @@ function renderTable(){
   $('#tb').innerHTML=VIS.length?VIS.map((r,i)=>{const c=CAT[r.cat],p=r.p,b=r.b,date=p&&p.date!=null?p.date:b?.date;const t=isFlag(r)?trk(r):null;
     return '<tr class="'+(t&&t.st==='Resolved'?'done':'')+(S.open===r.key?' cur':'')+'" data-key="'+r.key+'" title="'+esc(r.why)+'">'
       +'<td class="k">'+(t?'<input type="checkbox" class="ck" data-sel="'+r.key+'" aria-label="Select row"'+(S.sel.has(r.key)?' checked':'')+'>':'')+'</td>'
+      +'<td class="c-utr id2">'+utrCell(r)+'</td>'
       +'<td class="c-iss"><span class="pill p-'+c.sev+'"><span class="dot d-'+c.sev+'"></span>'+esc(SHORT[r.cat])+'</span></td>'
       +'<td class="c-ben"><div class="nm">'+(p?esc(p.name):'<span class="blank">'+esc(b.narr.slice(0,34))+'</span>')+'</div></td>'
       +'<td class="c-id id2">'+esc(p?(p.id||'—'):'—')+'</td>'
-      +'<td class="c-utr id2">'+esc(p?(p.utrRaw||(r.bulk?'bulk debit':'—')):(b.ref||'—'))+'</td>'
       +'<td class="c-date">'+esc(fmtD(date).slice(0,6))+'</td>'
       +'<td class="n c-sys">'+(p?esc(inr(p.amount))+'<div class="sst2">'+(p.raw?esc(p.raw):'<i>Blank</i>')+'</div>':'—')+'</td>'
       +'<td class="n c-bank">'+(b?esc(inr(r.bulk?p.amount:b.dr)):'—')+'</td>'
@@ -755,7 +768,7 @@ function openGloss(){S.open=null;document.querySelectorAll('#tb tr.cur').forEach
 function closeDrawer(){$('#drawer').hidden=true;$('#scrim').hidden=true;S.open=null;document.querySelectorAll('#tb tr.cur').forEach(e=>e.classList.remove('cur'));}
 function moveCur(step){if(!VIS.length)return;let i=VIS.findIndex(x=>x.key===S.open);i=i<0?0:Math.max(0,Math.min(VIS.length-1,i+step));
   const key=VIS[i].key;if($('#drawer').hidden){S.open=key;document.querySelectorAll('#tb tr.cur').forEach(e=>e.classList.remove('cur'));const tr=document.querySelector('#tb tr[data-key="'+key+'"]');if(tr){tr.classList.add('cur');tr.scrollIntoView({block:'nearest'});}}else openDrawer(key);}
-function clearResults(){S.res=null;$('#fixBar').hidden=true;$('#trend').hidden=true;['#kRisk','#kAct','#kRes','#kMatch','#kWatch','#kPeriod'].forEach(k=>$(k).textContent='–');$('#kMatchS').innerHTML='&nbsp;';
+function clearResults(){S.res=null;$('#fixBar').hidden=true;$('#trend').hidden=true;['#kRisk','#kAct','#kFlag','#kRes','#kMatch','#kWatch','#kPeriod'].forEach(k=>$(k).textContent='–');$('#kMatchS').innerHTML='&nbsp;';
   $('#rail').innerHTML='';$('#fCat').innerHTML='';closeDrawer();
   $('#tb').innerHTML='<tr><td colspan="12"><div class="empty"><b>No results yet</b>Add bank statements and payout files, or try the sample data.<div><button class="pri" data-goto="files">Add files</button><button data-sample="1">Try sample data</button></div></div></td></tr>';
   $('#pgInfo').textContent='';$('#bulk').hidden=true;steps();}
@@ -767,10 +780,11 @@ function run(){
   const {B,P,L,bad}=normAll();
   if(!B.length){toast('No bank rows with a date and amount. Check the columns.');go('cols');return;}
   if(!P.length){toast('No payout rows with an amount. Check the columns.');go('cols');return;}
-  S.res=reconcile(B,P,L);S.res.np=P.length;S.res.nb=B.length;S.page=0;S.open=null;S.sel.clear();render();
+  S.res=reconcile(B,P,L);S.res.np=P.length;S.res.nb=B.length;S.runId='RUN-'+new Date().toISOString().slice(0,16).replace(/[-:T]/g,'');log('Ran reconciliation: '+plural(P.length,'payout')+' against '+plural(B.length,'bank entry','bank entries'));S.page=0;S.open=null;S.sel.clear();render();
   const manualN=S.res.rows.filter(r=>r.how==='manual').length,remN=[].concat(S.files.bank,S.files.pay,S.files.led).filter(F=>F.remembered).length;
+  const haveDays=new Set(B.map(b=>b.date));const gapDays=[];if(S.res.bankMin!=null)for(let d=S.res.bankMin;d<=S.res.bankMax;d++){if(new Date(d*864e5).getUTCDay()!==0&&!haveDays.has(d))gapDays.push(d);}
   if(!S.sample){const ex=a=>a.length?' (for example “'+String(a.find(x=>x.v!==''&&x.v!=null)?.v??'blank').slice(0,30)+'”)':'';
-    $('#srcNote').textContent='Matched '+plural(P.length,'payout')+' against '+plural(B.length,'bank entry','bank entries')+(L.length?' and '+plural(L.length,'ledger entry','ledger entries'):'')+'.'+(bad.bank.length?' Skipped '+plural(bad.bank.length,'bank row')+' with no date or amount, such as opening balance or totals'+ex(bad.bank)+'.':'')+(bad.pay.length?' Skipped '+plural(bad.pay.length,'payout row')+' with no amount'+ex(bad.pay)+'.':'')+(bad.led.length?' Skipped '+plural(bad.led.length,'ledger row')+'.':'')+(manualN?' Kept '+plural(manualN,'manual match','manual matches')+' from earlier. Unmatch in the detail panel to undo.':'')+(remN?' Used the saved column mapping for '+plural(remN,'file')+'.':'')+' Nothing has left this tab.';}
+    $('#srcNote').textContent='Matched '+plural(P.length,'payout')+' against '+plural(B.length,'bank entry','bank entries')+(L.length?' and '+plural(L.length,'ledger entry','ledger entries'):'')+'.'+(bad.bank.length?' Skipped '+plural(bad.bank.length,'bank row')+' with no date or amount, such as opening balance or totals'+ex(bad.bank)+'.':'')+(bad.pay.length?' Skipped '+plural(bad.pay.length,'payout row')+' with no amount'+ex(bad.pay)+'.':'')+(bad.led.length?' Skipped '+plural(bad.led.length,'ledger row')+'.':'')+(gapDays.length?' Check: no bank rows on '+plural(gapDays.length,'weekday')+' between '+fmtD(S.res.bankMin)+' and '+fmtD(S.res.bankMax)+' ('+gapDays.slice(0,4).map(d=>fmtD(d)).join(', ')+(gapDays.length>4?', …':'')+'). Payouts on those days may show as not debited if a statement is missing.':'')+(manualN?' Kept '+plural(manualN,'manual match','manual matches')+' from earlier. Unmatch in the detail panel to undo.':'')+(remN?' Used the saved column mapping for '+plural(remN,'file')+'.':'')+' Nothing has left this tab.';}
 }
 function sum(rows){const s={};for(const k of ORDER)s[k]={n:0,v:0};for(const r of rows){s[r.cat].n++;s[r.cat].v+=r.cat==='ok'||r.cat==='pend'||r.cat==='noled'?(r.p?.amount||0):r.risk;}return s;}
 const payCount=R=>R.rows.filter(r=>r.p&&!(r.cat==='dup'&&r.why.startsWith('UTR'))).length;
@@ -811,12 +825,24 @@ function steps4(D){const out=[];if(D.fix)out.push('Correct '+plural(D.fix,'payou
   if(D.s.chg.n)out.push('Book '+inr(D.s.chg.v)+' of bank charges and GST.');
   if(D.s.bank.n)out.push('Find owners for '+plural(D.s.bank.n,'bank debit')+' with no payout record ('+inr(D.s.bank.v)+').');
   out.push((D.nAct-D.res)+' of '+D.nAct+' flagged payouts are still open.');return out;}
+function reportExtras(R){const open=R.rows.filter(r=>isFlag(r)&&trk(r).st!=='Resolved');const asOf=R.bankMax;
+  const age=r=>{const d=r.p?.date??r.b?.date;return d==null||asOf==null?null:asOf-d;};
+  const target=r=>CAT[r.cat].sev==='high'?2:5;
+  const bk=[['0–2 days',-1e9,2],['3–7 days',3,7],['8–30 days',8,30],['Over 30 days',31,1e9]];
+  const ageRows=bk.map(([l,a,z])=>{const g=open.filter(r=>{const x=age(r);return x!=null&&x>=a&&x<=z;});return [l,String(g.length),inr(g.reduce((s,r)=>s+(isHigh(r)?r.risk:0),0))];});
+  const overdue=open.filter(r=>{const x=age(r);return x!=null&&x>target(r);}).length;
+  const owners=new Map();for(const r of open){const o=TRK[r.ref]?.owner||'Unassigned';const e=owners.get(o)||{n:0,v:0};e.n++;if(isHigh(r))e.v+=r.risk;owners.set(o,e);}
+  const files=new Map();for(const r of R.rows){if(!r.b)continue;const k=r.b.src||'—';const e=files.get(k)||{n:0,ok:0};e.n++;if(r.cat==='ok')e.ok++;files.set(k,e);}
+  const tbl=(h,rows)=>'<table class="rt"><thead><tr>'+h.map((x,i)=>'<th'+(i>0?' class="n"':'')+'>'+esc(x)+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map((c,i)=>'<td'+(i>0?' class="n"':'')+'>'+esc(c)+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
+  return '<div><h4>Ageing of open items</h4><p class="sm">Age is counted from the last statement day, '+esc(fmtD(asOf))+'. '+overdue+' open item(s) are past their target: 2 days for money-at-risk items, 5 days for others.</p>'+tbl(['Age','Open items','At risk'],ageRows)+'</div>'
+   +'<div><h4>Owner-wise</h4>'+tbl(['Owner','Open items','At risk'],[...owners].map(([o,e])=>[o,String(e.n),inr(e.v)]))+'</div>'
+   +'<div><h4>Statement-wise</h4>'+tbl(['Statement file','Bank rows matched','Bank rows in exception','Matched %'],[...files].map(([k,e])=>[k,String(e.ok),String(e.n-e.ok),Math.round(e.ok/Math.max(1,e.n)*100)+'%']))+'</div>';}
 function renderReport(){const D=repData(),R=D.R;const pct=Math.round(D.s.ok.n/Math.max(1,D.payRows)*100);
-  $('#repBody').innerHTML='<div><h3>Payout reconciliation report</h3><p class="sm">Statements cover '+esc(fmtD(R.bankMin))+' to '+esc(fmtD(R.bankMax))+(D.bank?' · '+esc(D.bank):'')+' · Prepared '+esc(fmtD(todayD()))+'</p></div>'+
+  $('#repBody').innerHTML='<div><h3>Payout reconciliation report</h3><p class="sm">Statements cover '+esc(fmtD(R.bankMin))+' to '+esc(fmtD(R.bankMax))+(D.bank?' · '+esc(D.bank):'')+' · Run '+esc(S.runId||'—')+' · Prepared '+esc(fmtD(todayD()))+(S.locked?' · Locked':'')+'</p></div>'+
    '<div class="kp"><div class="rk"><b>'+esc(inr(D.risk))+'</b>money at risk</div><div><b>'+D.nAct+'</b>payouts need action</div><div><b>'+D.s.ok.n+' of '+D.payRows+'</b>matched cleanly ('+pct+'%)</div><div><b>'+D.res+' of '+D.nAct+'</b>flagged payouts resolved</div></div>'+
    '<div><h4>Where the money is</h4><table class="rt"><thead><tr><th>Category</th><th class="n">Rows</th><th class="n">Amount</th><th class="n">Resolved</th></tr></thead><tbody>'+D.cats.map(c=>'<tr><td>'+esc(c.l)+(c.hi?'':' <span class="sm">(not counted as at risk)</span>')+'</td><td class="n">'+c.n+'</td><td class="n">'+esc(inr(c.v))+'</td><td class="n">'+c.done+' of '+c.n+'</td></tr>').join('')+'</tbody></table></div>'+
    (D.top.length?'<div><h4>Largest open items</h4><table class="rt"><thead><tr><th>Beneficiary</th><th>Payout ID</th><th>Issue</th><th class="n">At risk</th><th>Owner</th></tr></thead><tbody>'+D.top.map(r=>'<tr><td>'+esc(r.p?r.p.name:'Bank debit')+'</td><td>'+esc(r.p?.id||r.b?.ref||'—')+'</td><td>'+esc(CAT[r.cat].l)+'</td><td class="n">'+esc(inr(r.risk))+'</td><td>'+esc(TRK[r.ref]?.owner||'Unassigned')+'</td></tr>').join('')+'</tbody></table></div>':'<p>All flagged payouts are resolved.</p>')+
-   '<div><h4>Next steps</h4><ul>'+steps4(D).map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></div>'+
+   reportExtras(R)+'<div><h4>Next steps</h4><ul>'+steps4(D).map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></div>'+
    '<p class="sm">Prepared with PayMatch. Files were read in the browser; nothing was uploaded. Work is kept only in this browser.</p>';}
 function summaryText(){const D=repData(),R=D.R;
   return ['Payout reconciliation · statements '+fmtD(R.bankMin)+' to '+fmtD(R.bankMax),'',
@@ -845,7 +871,7 @@ async function buildPdf(){await ensureJsPdf();const D=repData(),R=D.R;const {jsP
   doc.setFontSize(8);doc.setTextColor(120,140,136);doc.text('Prepared with PayMatch. Files were read in the browser; nothing was uploaded. Work is kept only in this browser.',M,doc.internal.pageSize.getHeight()-28);
   return doc.output('arraybuffer');}
 let repFrom=null;
-function openReport(){if(!S.res)return;repFrom=document.activeElement;renderReport();$('#repMsg').textContent='';$('#repPdf').hidden=!dl;$('#rep').hidden=false;$('#repX').focus();}
+function openReport(){if(!S.res)return;paintLock();repFrom=document.activeElement;renderReport();$('#repMsg').textContent='';$('#repPdf').hidden=false;$('#rep').hidden=false;$('#repX').focus();}
 function closeReport(){$('#rep').hidden=true;if(repFrom&&repFrom.focus)repFrom.focus();}
 /* ---------- adding files ---------- */
 function resetAll(keepMsg){S.busy=false;S.files={bank:[],pay:[],led:[]};S.res=null;S.sample=false;S.filter='errors';S.st='all';S.page=0;S.q='';S.open=null;S.queue=[];S.pend=null;S.sel.clear();S.force.clear();S.block.clear();
@@ -958,27 +984,27 @@ $('#q').addEventListener('input',e=>{S.q=e.target.value;S.page=0;renderTable();}
 $('#tb').addEventListener('click',e=>{if(e.target.closest('select,input,button,label'))return;const tr=e.target.closest('tr[data-key]');if(!tr)return;const k=+tr.dataset.key;
   if(S.open===k&&!$('#drawer').hidden)closeDrawer();else openDrawer(k);});
 $('#tb').addEventListener('change',e=>{const t=e.target;
-  if(t.classList.contains('fs')){const r=S.res.rows[+t.dataset.key];trk(r).st=t.value;render();toast(t.value==='Resolved'?'Marked resolved':'Status: '+t.value);return;}
+  if(t.classList.contains('fs')){if(lockedNow()){renderTable();return;}const r=S.res.rows[+t.dataset.key];trk(r).st=t.value;log('Status '+t.value+' for '+(r.p?.id||r.ref));render();toast(t.value==='Resolved'?'Marked resolved':'Status: '+t.value);return;}
   if(t.dataset.sel!=null){const k=+t.dataset.sel;if(t.checked)S.sel.add(k);else S.sel.delete(k);renderTable();}});
 $('#dwBody').addEventListener('click',e=>{const s=e.target.closest('[data-dst]');
-  if(s&&S.open!=null){const r=S.res.rows[S.open];trk(r).st=s.dataset.dst;render();toast(s.dataset.dst==='Resolved'?'Marked resolved':'Status: '+s.dataset.dst);return;}
-  const u=e.target.closest('[data-unmatch]');if(u){const r=S.res.rows[+u.dataset.unmatch];S.block.add(r.p.uid+'|'+r.b.uid);S.force.delete(r.p.uid);const pid=r.p.uid;run();reopenByPayout(pid);toast('Unmatched. Both sides are back in the list.');}});
-$('#dwBody').addEventListener('change',e=>{const t=e.target;
-  if(t.dataset.mpay&&t.value){const pid=t.dataset.mpay;S.force.set(pid,t.value);S.block.delete(pid+'|'+t.value);run();reopenByPayout(pid);toast('Matched by hand');}
-  else if(t.dataset.mbank&&t.value){S.force.set(t.value,t.dataset.mbank);S.block.delete(t.value+'|'+t.dataset.mbank);const pid=t.value;run();reopenByPayout(pid);toast('Matched by hand');}});
+  if(s&&S.open!=null){if(lockedNow())return;const r=S.res.rows[S.open];trk(r).st=s.dataset.dst;log('Status '+s.dataset.dst+' for '+(r.p?.id||r.ref));render();toast(s.dataset.dst==='Resolved'?'Marked resolved':'Status: '+s.dataset.dst);return;}
+  const u=e.target.closest('[data-unmatch]');if(u){if(lockedNow())return;log('Unmatched a payout from its bank debit');const r=S.res.rows[+u.dataset.unmatch];S.block.add(r.p.uid+'|'+r.b.uid);S.force.delete(r.p.uid);const pid=r.p.uid;run();reopenByPayout(pid);toast('Unmatched. Both sides are back in the list.');}});
+$('#dwBody').addEventListener('change',e=>{const t=e.target;if(t.classList.contains('fui')&&S.res){if(lockedNow())return;const rr=S.res.rows[+t.dataset.key];log('Updated '+t.dataset.f+' for '+(rr.p?.id||rr.ref));}
+  if(t.dataset.mpay&&t.value){if(lockedNow()){render();return;}log('Matched by hand to bank debit '+t.value);const pid=t.dataset.mpay;S.force.set(pid,t.value);S.block.delete(pid+'|'+t.value);run();reopenByPayout(pid);toast('Matched by hand');}
+  else if(t.dataset.mbank&&t.value){if(lockedNow()){render();return;}log('Matched by hand to payout '+t.value);S.force.set(t.value,t.dataset.mbank);S.block.delete(t.value+'|'+t.dataset.mbank);const pid=t.value;run();reopenByPayout(pid);toast('Matched by hand');}});
 function reopenByPayout(pid){const r=S.res&&S.res.rows.find(x=>x.p&&x.p.uid===pid);if(!r)return;S.filter='all';render();const i=filtered().findIndex(x=>x.key===r.key);if(i>=0){S.page=Math.floor(i/PG);renderTable();}openDrawer(r.key);}
-$('#dwBody').addEventListener('input',e=>{const t=e.target;if(!t.classList.contains('fui'))return;const r=S.res.rows[+t.dataset.key];trk(r)[t.dataset.f]=t.value.trim();
+$('#dwBody').addEventListener('input',e=>{const t=e.target;if(!t.classList.contains('fui')||S.locked)return;const r=S.res.rows[+t.dataset.key];trk(r)[t.dataset.f]=t.value.trim();
   if(t.dataset.f==='owner'){const tr=document.querySelector('#tb tr[data-key="'+r.key+'"] .own');if(tr)tr.textContent=t.value.trim();}});
 $('#dwX').addEventListener('click',closeDrawer);
 $('#scrim').addEventListener('click',closeDrawer);
 $('#dwPrev').addEventListener('click',()=>moveCur(-1));
 $('#dwNext').addEventListener('click',()=>moveCur(1));
-const KPI_GO={risk:['action','all'],watch:['watch','all'],match:['ok','all'],res:['action','Resolved']};
+const KPI_GO={risk:['errors','all'],watch:['watch','all'],match:['ok','all'],res:['errors','Resolved']};
 function openKpi(k){const m=KPI_GO[k];if(!m||!S.res)return;go('review');S.filter=m[0];S.st=m[1];S.q='';$('#q').value='';$('#fSt').value=m[1];S.page=0;closeDrawer();render();
   const card=$('#tb').closest('.card');if(card)card.scrollIntoView({behavior:'smooth',block:'start'});}
 document.querySelectorAll('[data-kpi]').forEach(el=>{el.addEventListener('click',()=>openKpi(el.dataset.kpi));el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openKpi(el.dataset.kpi);}});});
 $('#ckAll').addEventListener('change',e=>{for(const r of VIS.filter(isFlag)){if(e.target.checked)S.sel.add(r.key);else S.sel.delete(r.key);}renderTable();});
-$('#bulkGo').addEventListener('click',()=>{const st=$('#bulkSt').value,ow=$('#bulkOw').value.trim();if(!st&&!ow){toast('Pick a status or type an owner first');return;}
+$('#bulkGo').addEventListener('click',()=>{if(lockedNow())return;log('Bulk update of '+S.sel.size+' rows');const st=$('#bulkSt').value,ow=$('#bulkOw').value.trim();if(!st&&!ow){toast('Pick a status or type an owner first');return;}
   for(const k of S.sel){const t=trk(S.res.rows[k]);if(st)t.st=st;if(ow)t.owner=ow;}
   const n=S.sel.size;S.sel.clear();$('#bulkSt').value='';$('#bulkOw').value='';render();toast('Updated '+plural(n,'row'));});
 $('#bulkCsv').addEventListener('click',()=>saveFile('paymatch-selected.csv',csvRows([...S.sel].map(k=>S.res.rows[k])),'Selected rows downloaded'));
@@ -987,6 +1013,8 @@ $('#pPrev').addEventListener('click',()=>{S.page--;renderTable();});
 $('#pNext').addEventListener('click',()=>{S.page++;renderTable();});
 $('#bFix').addEventListener('click',()=>{if(S.res)saveFile('paymatch-fix-file.csv',fixCsv(),'Fix file downloaded');});
 $('#bCsv').addEventListener('click',()=>{if(!S.res)return;saveFile('paymatch-'+(S.filter==='all'?'all-rows':S.filter==='errors'?'all-errors':S.filter==='action'?'needs-action':S.filter)+'.csv',csvRows(filtered()),'CSV downloaded');});
+$('#repLock').addEventListener('click',()=>{if(!S.res)return;S.locked=!S.locked;log(S.locked?'Run locked':'Run unlocked');paintLock();renderReport();persist();toast(S.locked?'Run locked. Statuses and matches cannot change.':'Run unlocked');});
+$('#repAudit').addEventListener('click',()=>{if(!S.audit.length){toast('No activity yet');return;}saveFile('paymatch-audit-log.csv',toCsv([['When (UTC)','Run','Action']].concat(S.audit.map(a=>[a.at,a.run,a.action]))),'Audit log downloaded');});
 $('#bRep').addEventListener('click',()=>{if(!S.res){toast('Add files first to build a report');return;}openReport();});
 $('#repX').addEventListener('click',closeReport);
 $('#rep').addEventListener('click',e=>{if(e.target===$('#rep'))closeReport();});
@@ -1019,11 +1047,11 @@ window.addEventListener('resize',sizeKpi);
 /* ---------- work saved in this browser until cleared ---------- */
 const SAVE_KEY='paymatch-saved-v1';
 function saveNow(){try{if(S.sample){localStorage.removeItem(SAVE_KEY);return;}
-  localStorage.setItem(SAVE_KEY,JSON.stringify({files:S.files,force:[...S.force],block:[...S.block],trk:TRK,mem:MEM,nid:S.nid}));}
+  localStorage.setItem(SAVE_KEY,JSON.stringify({files:S.files,force:[...S.force],block:[...S.block],trk:TRK,mem:MEM,nid:S.nid,runId:S.runId,locked:S.locked,audit:S.audit}));}
   catch(e){$('#srcNote').textContent='Could not save this work in this browser (storage is full or blocked). It will be lost when the tab closes.';}}
 let _saveT=null;function persist(){clearTimeout(_saveT);_saveT=setTimeout(saveNow,300);}
 function restoreSaved(){try{const d=JSON.parse(localStorage.getItem(SAVE_KEY)||'null');if(!d||![].concat(d.files.bank,d.files.pay,d.files.led).length)return false;
-  S.files=d.files;S.force=new Map(d.force);S.block=new Set(d.block);Object.assign(TRK,d.trk||{});Object.assign(MEM,d.mem||{});S.nid=d.nid||S.nid;S.sample=false;return true;}catch(e){return false;}}
+  S.files=d.files;S.force=new Map(d.force);S.block=new Set(d.block);Object.assign(TRK,d.trk||{});Object.assign(MEM,d.mem||{});S.nid=d.nid||S.nid;S.runId=d.runId||null;S.locked=!!d.locked;S.audit=d.audit||[];S.sample=false;return true;}catch(e){return false;}}
 window.addEventListener('pagehide',()=>{clearTimeout(_saveT);saveNow();});
 go('review');clearResults();renderFiles();renderMap();
 if(restoreSaved()){renderFiles();renderMap();run();toast('Restored your last reconciliation from this browser');}else loadSample();

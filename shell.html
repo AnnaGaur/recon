@@ -80,6 +80,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .kpi>span i{width:28px;height:28px;border-radius:8px;display:grid;place-items:center}
 .kpi b{font:700 26px/1.15 "Inter Tight",sans-serif;white-space:nowrap}
 .kpi small{color:var(--mut);font-size:12.5px}
+.utrv{margin-right:4px}.cp{box-sizing:border-box;border:1px solid var(--line);background:#fff;border-radius:6px;width:26px!important;height:26px!important;min-height:0;line-height:1;padding:0;margin-left:4px;cursor:pointer;color:var(--mut);display:inline-grid;place-items:center;vertical-align:middle}.cp svg{width:14px;height:14px}.cp:hover{color:#2563eb;border-color:#bfd3ff}
 .kpi{cursor:pointer;transition:box-shadow .15s,border-color .15s}.kpi:hover{border-color:#cbd5e1;box-shadow:0 4px 14px rgba(15,23,42,.08)}.kpi:focus-visible{outline:2px solid #2563eb;outline-offset:2px}
 .kpi.risk b{color:var(--red)}.kpi.risk>span i{background:var(--redbg);color:var(--red)}
 .k2>span i{background:var(--ambbg);color:var(--amb)}.k3>span i{background:var(--grnbg);color:var(--grn)}.k4>span i{background:var(--bluebg);color:var(--blue)}
@@ -135,7 +136,7 @@ select.fs.s-Open{background:var(--redbg);color:var(--red)}select.fs.s-In{backgro
 .foot .keys{margin-left:auto}.foot kbd{font:11px Inter,sans-serif;border:1px solid var(--line2);border-bottom-width:2px;border-radius:5px;padding:0 5px;background:#fff;color:var(--ink)}
 .foot button{min-height:30px;padding:0 10px;font-size:12.5px}
 @media(max-width:1620px){.c-own{display:none}}
-@media(max-width:1540px){.c-utr{display:none}}
+
 @media(max-width:1380px){table.g td,table.g th{padding-inline:10px}.c-bank,.c-date{display:none}.nm{max-width:170px}}
 @media(max-width:1280px){#fCat{display:block}.chips{display:none}.foot .keys{display:none}.srch{flex:1 1 200px}
   table.g thead{display:none}table.g tr{display:grid;grid-template-columns:26px minmax(0,1fr) auto;gap:6px 10px;padding:14px 16px;border-bottom:1px solid var(--line);align-items:center}table.g td{display:block;border:0;padding:0!important;white-space:normal}table.g td:first-child{grid-column:1;grid-row:1/4;align-self:start}table.g td.c-iss{grid-column:2;grid-row:1}table.g td.c-risk{grid-column:3;grid-row:1}table.g td.c-ben{grid-column:2;grid-row:2}table.g td.c-id{grid-column:3;grid-row:2;text-align:right}table.g td.c-fu{grid-column:2;grid-row:3}table.g td.c-utr,table.g td.c-date,table.g td.c-sys,table.g td.c-bank,table.g td.c-sst,table.g td.c-own{display:none}.nm{max-width:none}table.g tbody tr.cur{background:#eef4ff}table.g tbody tr.cur td{background:transparent}}
@@ -145,10 +146,10 @@ select.fs.s-Open{background:var(--redbg);color:var(--red)}select.fs.s-In{backgro
     <button id="bCsv"><i class="ic" data-ic="dl"></i>Download CSV</button>
     <button class="pri" id="bRep"><i class="ic" data-ic="doc"></i>Manager report</button></div>
   <div class="kpis" aria-live="polite">
-    <div class="card kpi risk" role="button" tabindex="0" data-kpi="risk"><span><i class="ic" data-ic="alert"></i>Money at risk</span><b id="kRisk">–</b><small><span id="kAct">–</span> payouts need action</small></div>
+    <div class="card kpi risk" role="button" tabindex="0" data-kpi="risk"><span><i class="ic" data-ic="alert"></i>Money at risk</span><b id="kRisk">–</b><small><span id="kAct">–</span> need action · <span id="kFlag">–</span> errors in total</small></div>
     <div class="card kpi k2" role="button" tabindex="0" data-kpi="watch"><span><i class="ic" data-ic="clock"></i>To watch</span><b id="kWatch">–</b><small>timing or ledger gaps, not at risk</small></div>
     <div class="card kpi k3" role="button" tabindex="0" data-kpi="match"><span><i class="ic" data-ic="check"></i>Matched cleanly</span><b id="kMatch">–</b><small id="kMatchS">&nbsp;</small></div>
-    <div class="card kpi k4" role="button" tabindex="0" data-kpi="res"><span><i class="ic" data-ic="flag"></i>Resolved</span><b id="kRes">–</b><small>flagged payouts closed</small></div>
+    <div class="card kpi k4" role="button" tabindex="0" data-kpi="res"><span><i class="ic" data-ic="flag"></i>Resolved</span><b id="kRes">–</b><small>errors closed</small></div>
   </div>
   <div class="card trendc" id="trend" hidden></div>
   <div class="fixbar" id="fixBar" hidden><i class="ic" data-ic="alert"></i><span><b id="fixN"></b> <span id="fixD"></span></span><button class="pri" id="bFix"><i class="ic" data-ic="dl"></i>Download fix file</button></div>
@@ -166,7 +167,7 @@ select.fs.s-Open{background:var(--redbg);color:var(--red)}select.fs.s-In{backgro
       <button class="ghost" id="bGloss"><i class="ic" data-ic="info"></i>What do these mean?</button>
       <label class="lbtn" title="Load a CSV you downloaded earlier to bring back statuses, owners and notes"><i class="ic" data-ic="up"></i>Load progress<input type="file" id="fRestore" accept=".csv"></label>
     </div>
-    <div class="tw"><table class="g" id="tbl"><thead><tr><th class="k"><input type="checkbox" class="ck" id="ckAll" aria-label="Select all flagged rows on this page"></th><th>Issue</th><th>Beneficiary</th><th>Payout ID</th><th class="c-utr">UTR / reference</th><th>Date</th><th class="n">System amount</th><th class="n">Bank amount</th><th class="n">At risk</th><th>Follow-up</th><th class="c-own">Owner</th></tr></thead><tbody id="tb"></tbody></table></div>
+    <div class="tw"><table class="g" id="tbl"><thead><tr><th class="k"><input type="checkbox" class="ck" id="ckAll" aria-label="Select all flagged rows on this page"></th><th class="c-utr">UTR id</th><th>Issue</th><th>Beneficiary</th><th>Payout ID</th><th>Date</th><th class="n">System amount</th><th class="n">Bank amount</th><th class="n">At risk</th><th>Follow-up</th><th class="c-own">Owner</th></tr></thead><tbody id="tb"></tbody></table></div>
     <div class="foot"><span id="pgInfo"></span><span id="pgBtns"><button id="pPrev">‹ Previous</button> <button id="pNext">Next ›</button></span><span class="keys"><kbd>↑</kbd> <kbd>↓</kbd> move · <kbd>Enter</kbd> open · <kbd>/</kbd> search</span></div>
   </div>
 </section>
@@ -225,7 +226,7 @@ details.how summary{cursor:pointer;font-weight:600;color:var(--ink)}details.how 
     <li>With a ledger report, each payout is looked up by UTR or payout ID, then by amount, date (±3 days) and vendor name.</li>
     <li>Money at risk counts only the six red categories. Rows to watch, bank charges and bank-only debits are shown but not counted.</li>
     <li>Bank layouts are recognised from column names and the statement header (HDFC, Axis, ICICI, SBI, Kotak, IDFC FIRST, Yes Bank, AU, South Indian Bank, CSB).</li>
-    <li>Nothing is saved. Closing or refreshing the tab clears every file, result, status and note. Download the CSV to keep your progress.</li>
+    <li>Work is saved in this browser until you clear it with Clear. Files are read here and never uploaded. Download the CSV to keep a copy.</li>
   </ul></details>
 </section>
 
@@ -281,6 +282,6 @@ details.how summary{cursor:pointer;font-weight:600;color:var(--ink)}details.how 
 <div class="ov" id="rep" hidden role="dialog" aria-modal="true" aria-labelledby="repT"><div class="ovp">
   <div class="ovh"><h2 id="repT">Manager report</h2><button class="ghost" id="repX"><i class="ic" data-ic="x"></i>Close</button></div>
   <div class="rp" id="repBody"></div>
-  <div class="ovf"><button class="pri" id="repPdf"><i class="ic" data-ic="dl"></i>Download PDF</button><button id="repCopy"><i class="ic" data-ic="copy"></i>Copy as text</button><span class="sm" id="repMsg"></span></div>
+  <div class="ovf"><button class="pri" id="repPdf"><i class="ic" data-ic="dl"></i>Download PDF</button><button id="repCopy"><i class="ic" data-ic="copy"></i>Copy as text</button><button id="repLock" type="button">Lock run</button><button id="repAudit" type="button">Download audit log</button><span class="sm" id="repMsg"></span></div>
 </div></div>
 <div class="toast" id="toast" role="status"></div>

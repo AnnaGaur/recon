@@ -40,7 +40,7 @@ $('#dwX').addEventListener('click',closeDrawer);
 $('#scrim').addEventListener('click',closeDrawer);
 $('#dwPrev').addEventListener('click',()=>moveCur(-1));
 $('#dwNext').addEventListener('click',()=>moveCur(1));
-const KPI_GO={risk:['action','all'],watch:['watch','all'],match:['ok','all'],res:['action','Resolved']};
+const KPI_GO={risk:['errors','all'],watch:['watch','all'],match:['ok','all'],res:['errors','Resolved']};
 function openKpi(k){const m=KPI_GO[k];if(!m||!S.res)return;go('review');S.filter=m[0];S.st=m[1];S.q='';$('#q').value='';$('#fSt').value=m[1];S.page=0;closeDrawer();render();
   const card=$('#tb').closest('.card');if(card)card.scrollIntoView({behavior:'smooth',block:'start'});}
 document.querySelectorAll('[data-kpi]').forEach(el=>{el.addEventListener('click',()=>openKpi(el.dataset.kpi));el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openKpi(el.dataset.kpi);}});});

@@ -39,7 +39,7 @@ function render(){
   const R=S.res;if(!R)return;const s=sum(R.rows);
   const risk=HIGH.reduce((a,k)=>a+s[k].v,0),nAct=HIGH.reduce((a,k)=>a+s[k].n,0),payRows=payCount(R);
   const nFlag=R.rows.filter(isFlag).length;const fl=R.rows.filter(isHigh),res=fl.filter(r=>trk(r).st==='Resolved').length;
-  $('#kRisk').textContent=inr(risk);$('#kAct').textContent=String(nAct);
+  $('#kRisk').textContent=inr(risk);$('#kAct').textContent=String(nAct);$('#kFlag').textContent=String(nFlag);
   $('#kRes').textContent=res+' of '+fl.length;
   $('#kMatch').textContent=Math.round(s.ok.n/Math.max(1,payRows)*100)+'%';$('#kMatchS').textContent=s.ok.n+' of '+payRows+' payouts agree with the bank';
   $('#kWatch').textContent=String(s.pend.n+s.noled.n);
@@ -116,7 +116,7 @@ function openGloss(){S.open=null;document.querySelectorAll('#tb tr.cur').forEach
 function closeDrawer(){$('#drawer').hidden=true;$('#scrim').hidden=true;S.open=null;document.querySelectorAll('#tb tr.cur').forEach(e=>e.classList.remove('cur'));}
 function moveCur(step){if(!VIS.length)return;let i=VIS.findIndex(x=>x.key===S.open);i=i<0?0:Math.max(0,Math.min(VIS.length-1,i+step));
   const key=VIS[i].key;if($('#drawer').hidden){S.open=key;document.querySelectorAll('#tb tr.cur').forEach(e=>e.classList.remove('cur'));const tr=document.querySelector('#tb tr[data-key="'+key+'"]');if(tr){tr.classList.add('cur');tr.scrollIntoView({block:'nearest'});}}else openDrawer(key);}
-function clearResults(){S.res=null;$('#fixBar').hidden=true;$('#trend').hidden=true;['#kRisk','#kAct','#kRes','#kMatch','#kWatch','#kPeriod'].forEach(k=>$(k).textContent='–');$('#kMatchS').innerHTML='&nbsp;';
+function clearResults(){S.res=null;$('#fixBar').hidden=true;$('#trend').hidden=true;['#kRisk','#kAct','#kFlag','#kRes','#kMatch','#kWatch','#kPeriod'].forEach(k=>$(k).textContent='–');$('#kMatchS').innerHTML='&nbsp;';
   $('#rail').innerHTML='';$('#fCat').innerHTML='';closeDrawer();
   $('#tb').innerHTML='<tr><td colspan="12"><div class="empty"><b>No results yet</b>Add bank statements and payout files, or try the sample data.<div><button class="pri" data-goto="files">Add files</button><button data-sample="1">Try sample data</button></div></div></td></tr>';
   $('#pgInfo').textContent='';$('#bulk').hidden=true;steps();}
