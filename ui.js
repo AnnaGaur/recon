@@ -1,5 +1,5 @@
 /* ---------- workspace UI ---------- */
-const SHORT={nostat:'Bank paid, status pending',failed:'Bank paid, system failed',rev:'Reversed by bank',nodebit:'Not debited by bank',dup:'Possible duplicate',amt:'Amount differs',pend:'Not on statement yet',noled:'Not in ledger',chg:'Charges and GST',bank:'Bank only',ok:'Matched'};
+const SHORT={nostat:'Bank paid, status pending',failed:'Bank paid, system failed',rev:'Reversed by bank',nodebit:'Not debited by bank',dup:'Duplicate',amt:'Amount differs',pend:'Not on statement yet',noled:'Not in ledger',chg:'Charges and GST',bank:'Bank only',ok:'Matched'};
 const inrC=n=>{n=n||0;if(n>=1e7)return '₹'+(n/1e7).toFixed(2)+' Cr';if(n>=1e5)return '₹'+(n/1e5).toFixed(2)+' L';return inr(n);};
 const SIDE_LBL={bank:'Statement',pay:'Payout file',led:'Ledger'};
 const DEF_META={bank:'One or more. Add every account and day you pay from.',pay:'Exports from your payout tool or ERP (SAP, Tally, Zoho).',led:'Vendor payments from your books. Confirms missing statuses and finds payments not booked.'};
@@ -38,14 +38,14 @@ function renderMap(){
 function render(){
   const R=S.res;if(!R)return;const s=sum(R.rows);
   const risk=HIGH.reduce((a,k)=>a+s[k].v,0),nAct=HIGH.reduce((a,k)=>a+s[k].n,0),payRows=payCount(R);
-  const fl=R.rows.filter(isHigh),res=fl.filter(r=>trk(r).st==='Resolved').length;
+  const nFlag=R.rows.filter(isFlag).length;const fl=R.rows.filter(isHigh),res=fl.filter(r=>trk(r).st==='Resolved').length;
   $('#kRisk').textContent=inr(risk);$('#kAct').textContent=String(nAct);
   $('#kRes').textContent=res+' of '+fl.length;
   $('#kMatch').textContent=Math.round(s.ok.n/Math.max(1,payRows)*100)+'%';$('#kMatchS').textContent=s.ok.n+' of '+payRows+' payouts agree with the bank';
   $('#kWatch').textContent=String(s.pend.n+s.noled.n);
   $('#kPeriod').textContent=fmtD(R.bankMin)+' to '+fmtD(R.bankMax);
   const item=(k,label,n,sev)=>'<button class="ri'+(S.filter===k?' sel':'')+'" data-cat="'+k+'" aria-pressed="'+(S.filter===k)+'" title="'+esc(CAT[k]?CAT[k].why:'')+'"><span class="dot d-'+sev+'"></span>'+esc(label)+'<span class="rn">'+n+'</span></button>';
-  let rail=item('action','Needs action',nAct,'high')+ORDER.filter(k=>s[k].n).map(k=>item(k,SHORT[k],s[k].n,CAT[k].sev)).join('')+item('all','All rows',R.rows.length,'all');
+  let rail=item('errors','All errors',nFlag,'high')+ORDER.filter(k=>s[k].n).map(k=>item(k,SHORT[k],s[k].n,CAT[k].sev)).join('')+item('all','All rows',R.rows.length,'all');
   const wk=d=>{const dow=(new Date(d*864e5).getUTCDay()+6)%7;return d-dow;};
   const weeks=new Map();for(const r of fl){const d=r.b?.date??r.p?.date;if(d==null)continue;const w=wk(d);weeks.set(w,(weeks.get(w)||0)+r.risk);}
   const tw=$('#trend');
@@ -57,7 +57,7 @@ function render(){
   if(fx.length){const toS=fx.filter(f=>f.to==='SUCCESS').length,toF=fx.length-toS;
     $('#fixN').textContent=plural(fx.length,'payout status','payout statuses')+' are wrong in your payout system.';
     $('#fixD').textContent=[toS?toS+' paid but not marked success':'',toF?toF+' returned but still marked success':''].filter(Boolean).join(', ')+'. The fix file has each payout ID, its correct status and the bank UTR.';}
-  const fo=[['action','Needs action ('+nAct+')'],['watch','To watch ('+(s.pend.n+s.noled.n)+')'],['all','All rows ('+R.rows.length+')']].concat(ORDER.filter(k=>s[k].n).map(k=>[k,SHORT[k]+' ('+s[k].n+')']));
+  const fo=[['errors','All errors ('+nFlag+')'],['watch','To watch ('+(s.pend.n+s.noled.n)+')'],['all','All rows ('+R.rows.length+')']].concat(ORDER.filter(k=>s[k].n).map(k=>[k,SHORT[k]+' ('+s[k].n+')']));
   $('#fCat').innerHTML=fo.map(([v,l])=>'<option value="'+v+'"'+(v===S.filter?' selected':'')+'>'+esc(l)+'</option>').join('');
   renderTable();steps();sizeKpi();
   if(S.open!=null&&!$('#drawer').hidden)openDrawer(S.open,true);

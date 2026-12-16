@@ -68,7 +68,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
   </nav>
   <div class="sfoot">
     <button id="bInstall" hidden><i class="ic" data-ic="app"></i><span>Install app</span></button>
-    <div class="lockt"><i class="ic" data-ic="shield"></i><span>Files are read in this tab only. Nothing is uploaded or stored.</span></div>
+    <div class="lockt"><i class="ic" data-ic="shield"></i><span>Files are read in this browser and never uploaded. Work stays in this browser until you clear it.</span></div>
   </div>
 </aside>
 <div class="mainc">
@@ -518,13 +518,14 @@ function normAll(){
   S.files.bank.forEach((F,fi)=>{const m=F.map;F.t.recs.forEach((r,i)=>{const date=parseDate(r[m.date]);const {dr,cr}=amounts(r,m);
     if(date==null||(!dr&&!cr)){bad.bank.push({F,v:r[m.date]||r[m.narr]});return;}
     const narr=String(r[m.narr]??''),ref=m.ref?String(r[m.ref]??''):'';
-    B.push({uid:F.id+'.'+i,src:F.name,date,narr,ref,dr,cr,toks:tokens(narr+' '+ref)});});});
+    B.push({uid:F.name+'|'+i,src:F.name,date,narr,ref,dr,cr,toks:tokens(narr+' '+ref)});});});
   S.files.pay.forEach((F,fi)=>{const m=F.map;F.t.recs.forEach((r,i)=>{const a=parseAmt(r[m.amount]);if(a==null||a===0){bad.pay.push({F,v:r[m.amount]});return;}
-    P.push({uid:F.id+'.'+i,src:F.name,id:m.id?String(r[m.id]??''):'',name:String(r[m.name]??''),acct:m.acct?String(r[m.acct]??'').replace(/\s/g,''):'',amount:Math.abs(a),raw:String(r[m.status]??'').trim(),st:ST(r[m.status]),utr:m.utr?normUtr(r[m.utr]):'',utrRaw:m.utr?String(r[m.utr]??''):'',batch:m.batch?String(r[m.batch]??'').trim():'',date:parseDate(r[m.date])});});});
+    P.push({uid:F.name+'|'+i,src:F.name,id:m.id?String(r[m.id]??''):'',name:String(r[m.name]??''),acct:m.acct?String(r[m.acct]??'').replace(/\s/g,''):'',amount:Math.abs(a),raw:String(r[m.status]??'').trim(),st:ST(r[m.status]),utr:m.utr?normUtr(r[m.utr]):'',utrRaw:m.utr?String(r[m.utr]??''):'',batch:m.batch?String(r[m.batch]??'').trim():'',date:parseDate(r[m.date])});});});
   S.files.led.forEach(F=>{const m=F.map;F.t.recs.forEach((r,i)=>{const date=parseDate(r[m.date]);const {dr,cr}=amounts(r,m);const amt=dr||cr;
     if(date==null||!amt){bad.led.push({F,v:r[m.date]});return;}
     const narr=String(r[m.narr]??''),ref=m.ref?String(r[m.ref]??''):'';
-    L.push({uid:F.id+'.'+i,src:F.name,date,amt,narr,ref,toks:tokens(Object.values(r).filter(v=>typeof v==='string'||typeof v==='number').join(' '))});});});
+    L.push({uid:F.name+'|'+i,src:F.name,date,amt,narr,ref,toks:tokens(Object.values(r).filter(v=>typeof v==='string'||typeof v==='number').join(' '))});});});
+  const bySort=(a,b)=>((a.date??0)-(b.date??0))||(a.uid<b.uid?-1:a.uid>b.uid?1:0);B.sort(bySort);P.sort(bySort);L.sort(bySort);
   return {B,P,L,bad};
 }
 
@@ -534,7 +535,7 @@ const CAT={
   failed:{l:'Bank success, system failed',sev:'high',act:'Update status to success; block any retry',why:'The bank has paid this vendor, but your system marked the payout failed. A retry would pay the vendor twice.'},
   rev:{l:'Reversed by beneficiary bank',sev:'high',act:'Verify bank details; re-initiate',why:'The money left your account and then came back, usually because the beneficiary account is closed or the details are wrong. The vendor has not been paid.'},
   nodebit:{l:'System success, bank not debited',sev:'high',act:'Inform the vendor; re-initiate the payout',why:'Your system says paid, but the money never left the bank account. The vendor has not received it.'},
-  dup:{l:'Possible duplicate',sev:'high',act:'Confirm with the vendor; recover the extra amount',why:'The same vendor received the same amount twice within a day. One of the payments is probably extra.'},
+  dup:{l:'Duplicate',sev:'high',act:'Confirm with the vendor; recover the extra amount',why:'The same vendor received the same amount twice within a day. One of the payments is probably extra.'},
   amt:{l:'Amount mismatch',sev:'high',act:'Book the charge; check if the difference is unexplained',why:'The bank debited a different amount from your system. Often the difference is bank charges and GST; otherwise money is missing.'},
   pend:{l:'System only (timing)',sev:'watch',act:'Recheck with the next statement; escalate after 2 days',why:'Not on the statement yet. Payouts often reach the bank statement a day later (T+1). Not counted as at risk.'},
   noled:{l:'Paid, not booked in ledger',sev:'watch',act:'Book the payment in the ledger',why:'The bank paid it and your payout system says success, but the ledger report has no entry, so your books are incomplete.'},
@@ -559,7 +560,7 @@ function reconcile(B,P,L){
     if(ds.length){r.b=ds[0];used.add(ds[0]);r.how='UTR';for(const d of ds.slice(1)){used.add(d);extra.push({p:r.p,b:d});}}}
   for(const r of rs){const u=r.p.utr;if(u.length>=6){const cs=creT.get(u);if(cs)r.rev=cs[0];}}
   const byAmt=new Map();for(const b of B){if(!b.dr)continue;const k=Math.round(b.dr*100);if(!byAmt.has(k))byAmt.set(k,[]);byAmt.get(k).push(b);}
-  for(const r of rs){if(r.b||r.p.date==null)continue;
+  for(const r of rs){if(r.b||r.p.date==null||r.p.utr.length>=6)continue;
     const c=(byAmt.get(Math.round(r.p.amount*100))||[]).filter(b=>!used.has(b)&&!blocked(r.p,b)&&Math.abs(b.date-r.p.date)<=1);if(!c.length)continue;
     const nm=firstWord(r.p.name),ac=r.p.acct.slice(-4);
     const sc=b=>{const n=b.narr.toUpperCase();let s=-Math.abs(b.date-r.p.date);if(ac.length===4&&n.includes(ac))s+=3;if(nm&&n.includes(nm))s+=2;return s;};
@@ -598,10 +599,6 @@ function reconcile(B,P,L){
       else{cat='pend';why=p.date!=null&&bankMax!=null&&p.date>=bankMax?'Dated '+fmtD(p.date)+', on or after the last statement day; likely a T+1 gap':'System status is '+q(p.raw)+' and the bank has not debited it yet';}
     }
     out.push({cat,p,b,risk,why,how:b?r.how:'',rev:r.rev,bulk:r.bulk});}
-  const groups=new Map();
-  for(const o of out){if(!o.b||o.bulk)continue;const k=(o.p.acct||o.p.name).toUpperCase().trim()+'|'+Math.round(o.p.amount*100);if(!groups.has(k))groups.set(k,[]);groups.get(k).push(o);}
-  for(const g of groups.values()){g.sort((a,b)=>(a.p.date??0)-(b.p.date??0));
-    for(let i=1;i<g.length;i++)if(g[i].p.date!=null&&g[i-1].p.date!=null&&g[i].p.date-g[i-1].p.date<=1&&g[i].cat==='ok'){g[i].cat='dup';g[i].risk=g[i].b.dr;g[i].why='Same beneficiary and amount debited twice: '+fmtD(g[i-1].b.date)+' and '+fmtD(g[i].b.date);}}
   for(const e of extra)out.push({cat:'dup',p:e.p,b:e.b,how:'UTR',risk:e.b.dr,why:'UTR '+e.p.utrRaw+' is debited more than once in the statements'});
   for(const b of B)if(b.dr&&!used.has(b)){const chg=/CHARGE|CHRG|CHG|\bGST\b|\bFEE|COMMISSION|SERVICE TAX|\bSMS\b/i.test(b.narr);
     out.push({cat:chg?'chg':'bank',p:null,b,risk:b.dr,why:chg?'Bank fee or GST: '+b.narr:'Debit with no payout record'});}
@@ -622,7 +619,7 @@ function reconcile(B,P,L){
 }
 
 /* ---------- state ---------- */
-const S={files:{bank:[],pay:[],led:[]},res:null,sample:false,filter:'action',st:'all',page:0,q:'',open:null,queue:[],pend:null,sel:new Set(),force:new Map(),block:new Set(),nid:1};
+const S={files:{bank:[],pay:[],led:[]},res:null,sample:false,filter:'errors',st:'all',page:0,q:'',open:null,queue:[],pend:null,sel:new Set(),force:new Map(),block:new Set(),nid:1};
 const TRK={},MEM={};
 const trk=r=>TRK[r.ref]||(TRK[r.ref]={st:'Open',owner:'',note:''});
 const STS=['Open','In progress','Resolved'];
@@ -633,11 +630,12 @@ try{window.claude?.use?.('desktop')?.then(async d=>{desk=d;try{const s=await d?.
 function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2800);}
 async function saveFile(filename,data,okMsg){
   if(dl){try{await dl.save({filename,data});toast(okMsg);return true;}catch(e){if(e&&e.code==='declined')return false;toast('Could not save the file here ('+(e&&e.code||'error')+')');return false;}}
+  try{const blob=new Blob([typeof data==='string'?'\ufeff'+data:data],{type:filename.endsWith('.pdf')?'application/pdf':'text/csv'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=filename;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(url);a.remove();},1000);toast(okMsg);return true;}catch(e){}
   if(typeof data==='string'){try{await navigator.clipboard.writeText(data);toast('Downloads are not available in this view, so the file was copied to the clipboard');return true;}catch(e){}}
   toast('Downloads are not available in this view');return false;}
 
 /* ---------- workspace UI ---------- */
-const SHORT={nostat:'Bank paid, status pending',failed:'Bank paid, system failed',rev:'Reversed by bank',nodebit:'Not debited by bank',dup:'Possible duplicate',amt:'Amount differs',pend:'Not on statement yet',noled:'Not in ledger',chg:'Charges and GST',bank:'Bank only',ok:'Matched'};
+const SHORT={nostat:'Bank paid, status pending',failed:'Bank paid, system failed',rev:'Reversed by bank',nodebit:'Not debited by bank',dup:'Duplicate',amt:'Amount differs',pend:'Not on statement yet',noled:'Not in ledger',chg:'Charges and GST',bank:'Bank only',ok:'Matched'};
 const inrC=n=>{n=n||0;if(n>=1e7)return '₹'+(n/1e7).toFixed(2)+' Cr';if(n>=1e5)return '₹'+(n/1e5).toFixed(2)+' L';return inr(n);};
 const SIDE_LBL={bank:'Statement',pay:'Payout file',led:'Ledger'};
 const DEF_META={bank:'One or more. Add every account and day you pay from.',pay:'Exports from your payout tool or ERP (SAP, Tally, Zoho).',led:'Vendor payments from your books. Confirms missing statuses and finds payments not booked.'};
@@ -649,6 +647,7 @@ function sizeKpi(){const k=document.querySelector('.kpis');document.documentElem
 function steps(){const n=[].concat(...Object.values(S.files)).length;$('#bdFiles').textContent=n?String(n):'';
   const m=allMissing().length;const bc=$('#bdCols');bc.textContent=m?String(m):(n?'✓':'');bc.classList.toggle('bad',m>0);bc.classList.toggle('ok',!m&&n>0);}
 function renderFiles(){
+  persist();
   const rows=[].concat(...['bank','pay','led'].map(side=>S.files[side].map(F=>({side,F}))));
   $('#files').innerHTML=rows.length?'<div class="card fwrap"><table class="fl"><thead><tr><th>Type</th><th>File</th><th>Recognised as</th><th class="n">Rows</th><th></th></tr></thead><tbody>'+rows.map(({side,F})=>'<tr><td>'+SIDE_LBL[side]+'</td><td class="mono">'+esc(F.name)+'</td><td>'+esc(side==='bank'?bankLabel(F.det):'—')+'</td><td class="n">'+F.t.recs.length.toLocaleString('en-IN')+'</td><td class="n">'+(S.sample?'':'<button class="ghost" data-rm="'+side+'|'+F.id+'" aria-label="Remove '+esc(F.name)+'">Remove</button>')+'</td></tr>').join('')+'</tbody></table></div>':'';
   for(const [side,W] of [['bank','Bank'],['pay','Pay'],['led','Led']]){const fs=S.files[side];$('#d'+W).classList.toggle('has',fs.length>0);
@@ -674,16 +673,17 @@ function renderMap(){
   steps();
 }
 function render(){
+  persist();
   const R=S.res;if(!R)return;const s=sum(R.rows);
   const risk=HIGH.reduce((a,k)=>a+s[k].v,0),nAct=HIGH.reduce((a,k)=>a+s[k].n,0),payRows=payCount(R);
-  const fl=R.rows.filter(isHigh),res=fl.filter(r=>trk(r).st==='Resolved').length;
+  const nFlag=R.rows.filter(isFlag).length;const fl=R.rows.filter(isHigh),res=fl.filter(r=>trk(r).st==='Resolved').length;
   $('#kRisk').textContent=inr(risk);$('#kAct').textContent=String(nAct);
   $('#kRes').textContent=res+' of '+fl.length;
   $('#kMatch').textContent=Math.round(s.ok.n/Math.max(1,payRows)*100)+'%';$('#kMatchS').textContent=s.ok.n+' of '+payRows+' payouts agree with the bank';
   $('#kWatch').textContent=String(s.pend.n+s.noled.n);
   $('#kPeriod').textContent=fmtD(R.bankMin)+' to '+fmtD(R.bankMax);
   const item=(k,label,n,sev)=>'<button class="ri'+(S.filter===k?' sel':'')+'" data-cat="'+k+'" aria-pressed="'+(S.filter===k)+'" title="'+esc(CAT[k]?CAT[k].why:'')+'"><span class="dot d-'+sev+'"></span>'+esc(label)+'<span class="rn">'+n+'</span></button>';
-  let rail=item('action','Needs action',nAct,'high')+ORDER.filter(k=>s[k].n).map(k=>item(k,SHORT[k],s[k].n,CAT[k].sev)).join('')+item('all','All rows',R.rows.length,'all');
+  let rail=item('errors','All errors',nFlag,'high')+ORDER.filter(k=>s[k].n).map(k=>item(k,SHORT[k],s[k].n,CAT[k].sev)).join('')+item('all','All rows',R.rows.length,'all');
   const wk=d=>{const dow=(new Date(d*864e5).getUTCDay()+6)%7;return d-dow;};
   const weeks=new Map();for(const r of fl){const d=r.b?.date??r.p?.date;if(d==null)continue;const w=wk(d);weeks.set(w,(weeks.get(w)||0)+r.risk);}
   const tw=$('#trend');
@@ -695,7 +695,7 @@ function render(){
   if(fx.length){const toS=fx.filter(f=>f.to==='SUCCESS').length,toF=fx.length-toS;
     $('#fixN').textContent=plural(fx.length,'payout status','payout statuses')+' are wrong in your payout system.';
     $('#fixD').textContent=[toS?toS+' paid but not marked success':'',toF?toF+' returned but still marked success':''].filter(Boolean).join(', ')+'. The fix file has each payout ID, its correct status and the bank UTR.';}
-  const fo=[['action','Needs action ('+nAct+')'],['watch','To watch ('+(s.pend.n+s.noled.n)+')'],['all','All rows ('+R.rows.length+')']].concat(ORDER.filter(k=>s[k].n).map(k=>[k,SHORT[k]+' ('+s[k].n+')']));
+  const fo=[['errors','All errors ('+nFlag+')'],['watch','To watch ('+(s.pend.n+s.noled.n)+')'],['all','All rows ('+R.rows.length+')']].concat(ORDER.filter(k=>s[k].n).map(k=>[k,SHORT[k]+' ('+s[k].n+')']));
   $('#fCat').innerHTML=fo.map(([v,l])=>'<option value="'+v+'"'+(v===S.filter?' selected':'')+'>'+esc(l)+'</option>').join('');
   renderTable();steps();sizeKpi();
   if(S.open!=null&&!$('#drawer').hidden)openDrawer(S.open,true);
@@ -703,6 +703,7 @@ function render(){
 const PG=100;
 let VIS=[];
 function renderTable(){
+  persist();
   const rows=filtered(),pages=Math.max(1,Math.ceil(rows.length/PG));S.page=Math.min(S.page,pages-1);
   VIS=rows.slice(S.page*PG,S.page*PG+PG);
   $('#tb').innerHTML=VIS.length?VIS.map((r,i)=>{const c=CAT[r.cat],p=r.p,b=r.b,date=p&&p.date!=null?p.date:b?.date;const t=isFlag(r)?trk(r):null;
@@ -767,13 +768,14 @@ function run(){
   if(!B.length){toast('No bank rows with a date and amount. Check the columns.');go('cols');return;}
   if(!P.length){toast('No payout rows with an amount. Check the columns.');go('cols');return;}
   S.res=reconcile(B,P,L);S.res.np=P.length;S.res.nb=B.length;S.page=0;S.open=null;S.sel.clear();render();
+  const manualN=S.res.rows.filter(r=>r.how==='manual').length,remN=[].concat(S.files.bank,S.files.pay,S.files.led).filter(F=>F.remembered).length;
   if(!S.sample){const ex=a=>a.length?' (for example “'+String(a.find(x=>x.v!==''&&x.v!=null)?.v??'blank').slice(0,30)+'”)':'';
-    $('#srcNote').textContent='Matched '+plural(P.length,'payout')+' against '+plural(B.length,'bank entry','bank entries')+(L.length?' and '+plural(L.length,'ledger entry','ledger entries'):'')+'.'+(bad.bank.length?' Skipped '+plural(bad.bank.length,'bank row')+' with no date or amount, such as opening balance or totals'+ex(bad.bank)+'.':'')+(bad.pay.length?' Skipped '+plural(bad.pay.length,'payout row')+' with no amount'+ex(bad.pay)+'.':'')+(bad.led.length?' Skipped '+plural(bad.led.length,'ledger row')+'.':'')+' Nothing has left this tab.';}
+    $('#srcNote').textContent='Matched '+plural(P.length,'payout')+' against '+plural(B.length,'bank entry','bank entries')+(L.length?' and '+plural(L.length,'ledger entry','ledger entries'):'')+'.'+(bad.bank.length?' Skipped '+plural(bad.bank.length,'bank row')+' with no date or amount, such as opening balance or totals'+ex(bad.bank)+'.':'')+(bad.pay.length?' Skipped '+plural(bad.pay.length,'payout row')+' with no amount'+ex(bad.pay)+'.':'')+(bad.led.length?' Skipped '+plural(bad.led.length,'ledger row')+'.':'')+(manualN?' Kept '+plural(manualN,'manual match','manual matches')+' from earlier. Unmatch in the detail panel to undo.':'')+(remN?' Used the saved column mapping for '+plural(remN,'file')+'.':'')+' Nothing has left this tab.';}
 }
 function sum(rows){const s={};for(const k of ORDER)s[k]={n:0,v:0};for(const r of rows){s[r.cat].n++;s[r.cat].v+=r.cat==='ok'||r.cat==='pend'||r.cat==='noled'?(r.p?.amount||0):r.risk;}return s;}
 const payCount=R=>R.rows.filter(r=>r.p&&!(r.cat==='dup'&&r.why.startsWith('UTR'))).length;
 function filtered(){const R=S.res;if(!R)return [];const q=S.q.trim().toLowerCase();
-  return R.rows.filter(r=>S.filter==='all'||(S.filter==='action'?isHigh(r):S.filter==='watch'?(r.cat==='pend'||r.cat==='noled'):S.filter==='ok'?r.cat==='ok':r.cat===S.filter))
+  return R.rows.filter(r=>S.filter==='all'||(S.filter==='errors'?isFlag(r):S.filter==='action'?isHigh(r):S.filter==='watch'?(r.cat==='pend'||r.cat==='noled'):S.filter==='ok'?r.cat==='ok':r.cat===S.filter))
    .filter(r=>S.st==='all'||(isFlag(r)&&(S.st==='open'?trk(r).st!=='Resolved':trk(r).st===S.st)))
    .filter(r=>!q||[r.p?.name,r.p?.id,r.p?.utrRaw,r.b?.narr,r.b?.ref,TRK[r.ref]?.owner,TRK[r.ref]?.note].join(' ').toLowerCase().includes(q))
    .sort((a,b)=>ORDER.indexOf(a.cat)-ORDER.indexOf(b.cat)||b.risk-a.risk);}
@@ -815,7 +817,7 @@ function renderReport(){const D=repData(),R=D.R;const pct=Math.round(D.s.ok.n/Ma
    '<div><h4>Where the money is</h4><table class="rt"><thead><tr><th>Category</th><th class="n">Rows</th><th class="n">Amount</th><th class="n">Resolved</th></tr></thead><tbody>'+D.cats.map(c=>'<tr><td>'+esc(c.l)+(c.hi?'':' <span class="sm">(not counted as at risk)</span>')+'</td><td class="n">'+c.n+'</td><td class="n">'+esc(inr(c.v))+'</td><td class="n">'+c.done+' of '+c.n+'</td></tr>').join('')+'</tbody></table></div>'+
    (D.top.length?'<div><h4>Largest open items</h4><table class="rt"><thead><tr><th>Beneficiary</th><th>Payout ID</th><th>Issue</th><th class="n">At risk</th><th>Owner</th></tr></thead><tbody>'+D.top.map(r=>'<tr><td>'+esc(r.p?r.p.name:'Bank debit')+'</td><td>'+esc(r.p?.id||r.b?.ref||'—')+'</td><td>'+esc(CAT[r.cat].l)+'</td><td class="n">'+esc(inr(r.risk))+'</td><td>'+esc(TRK[r.ref]?.owner||'Unassigned')+'</td></tr>').join('')+'</tbody></table></div>':'<p>All flagged payouts are resolved.</p>')+
    '<div><h4>Next steps</h4><ul>'+steps4(D).map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></div>'+
-   '<p class="sm">Prepared with PayMatch. Files were read in the browser; nothing was uploaded or stored.</p>';}
+   '<p class="sm">Prepared with PayMatch. Files were read in the browser; nothing was uploaded. Work is kept only in this browser.</p>';}
 function summaryText(){const D=repData(),R=D.R;
   return ['Payout reconciliation · statements '+fmtD(R.bankMin)+' to '+fmtD(R.bankMax),'',
    'Money at risk: '+inr(D.risk)+' across '+plural(D.nAct,'payout'),'Matched cleanly: '+D.s.ok.n+' of '+D.payRows+' payouts','Resolved so far: '+D.res+' of '+D.nAct+' flagged payouts','','By category:']
@@ -840,13 +842,13 @@ async function buildPdf(){await ensureJsPdf();const D=repData(),R=D.R;const {jsP
   if(y>700){doc.addPage();y=50;}
   doc.setFont('helvetica','bold');doc.setFontSize(12);doc.setTextColor(18,49,45);doc.text('Next steps',M,y);y+=16;
   doc.setFont('helvetica','normal');doc.setFontSize(10);for(const t of steps4(D)){const ls=doc.splitTextToSize('- '+t.replace(/₹/g,'Rs. '),W-2*M);doc.text(ls,M,y);y+=ls.length*13+2;}
-  doc.setFontSize(8);doc.setTextColor(120,140,136);doc.text('Prepared with PayMatch. Files were read in the browser; nothing was uploaded or stored.',M,doc.internal.pageSize.getHeight()-28);
+  doc.setFontSize(8);doc.setTextColor(120,140,136);doc.text('Prepared with PayMatch. Files were read in the browser; nothing was uploaded. Work is kept only in this browser.',M,doc.internal.pageSize.getHeight()-28);
   return doc.output('arraybuffer');}
 let repFrom=null;
 function openReport(){if(!S.res)return;repFrom=document.activeElement;renderReport();$('#repMsg').textContent='';$('#repPdf').hidden=!dl;$('#rep').hidden=false;$('#repX').focus();}
 function closeReport(){$('#rep').hidden=true;if(repFrom&&repFrom.focus)repFrom.focus();}
 /* ---------- adding files ---------- */
-function resetAll(keepMsg){S.busy=false;S.files={bank:[],pay:[],led:[]};S.res=null;S.sample=false;S.filter='action';S.st='all';S.page=0;S.q='';S.open=null;S.queue=[];S.pend=null;S.sel.clear();S.force.clear();S.block.clear();
+function resetAll(keepMsg){S.busy=false;S.files={bank:[],pay:[],led:[]};S.res=null;S.sample=false;S.filter='errors';S.st='all';S.page=0;S.q='';S.open=null;S.queue=[];S.pend=null;S.sel.clear();S.force.clear();S.block.clear();
   for(const k in TRK)delete TRK[k];$('#q').value='';$('#fSt').value='all';$('#pwBox').hidden=true;clearResults();renderFiles();renderMap();}
 async function addFiles(side,list){
   if(S.sample){resetAll();}
@@ -859,10 +861,10 @@ async function drain(pw){
   while(S.queue.length){const {side,file}=S.queue[0];
     $('#srcNote').textContent='Reading '+file.name+'…';
     try{const t=await readFile(file,pw,m=>{$('#srcNote').textContent=file.name+': '+m;});pw=undefined;
-      const F={id:'f'+(S.nid++),name:file.name,t,map:null,det:null};const sig=side+'|'+t.headers.join('|');
+      const F={id:'f'+(S.nid++),name:file.name,t,map:null,det:null};const sig=side+'|'+t.headers.join('|');F.remembered=!!MEM[sig];
       if(side==='bank'){F.det=detectBank(t,file.name);F.map=MEM[sig]?{...MEM[sig]}:(F.det.map||guess('bank',t.headers));}
       else F.map=MEM[sig]?{...MEM[sig]}:guess(side,t.headers);
-      S.files[side].push(F);S.queue.shift();$('#pwBox').hidden=true;S.pend=null;
+      S.files[side]=S.files[side].filter(x=>x.name!==F.name).concat([F]);S.queue.shift();$('#pwBox').hidden=true;S.pend=null;
     }catch(e){
       if(e.needPw){S.pend={side,file};$('#pwFor').textContent=file.name;$('#pwErr').textContent=pw?e.message:'';$('#pwBox').hidden=false;$('#pw').value='';$('#pw').focus();$('#srcNote').textContent='';renderFiles();S.busy=false;return;}
       S.queue.shift();pw=undefined;toast(file.name+': '+(e.message||'Could not read this file.'));
@@ -984,7 +986,7 @@ $('#bulkX').addEventListener('click',()=>{S.sel.clear();renderTable();});
 $('#pPrev').addEventListener('click',()=>{S.page--;renderTable();});
 $('#pNext').addEventListener('click',()=>{S.page++;renderTable();});
 $('#bFix').addEventListener('click',()=>{if(S.res)saveFile('paymatch-fix-file.csv',fixCsv(),'Fix file downloaded');});
-$('#bCsv').addEventListener('click',()=>{if(!S.res)return;saveFile('paymatch-'+(S.filter==='all'?'all-rows':S.filter==='action'?'needs-action':S.filter)+'.csv',csvRows(filtered()),'CSV downloaded');});
+$('#bCsv').addEventListener('click',()=>{if(!S.res)return;saveFile('paymatch-'+(S.filter==='all'?'all-rows':S.filter==='errors'?'all-errors':S.filter==='action'?'needs-action':S.filter)+'.csv',csvRows(filtered()),'CSV downloaded');});
 $('#bRep').addEventListener('click',()=>{if(!S.res){toast('Add files first to build a report');return;}openReport();});
 $('#repX').addEventListener('click',closeReport);
 $('#rep').addEventListener('click',e=>{if(e.target===$('#rep'))closeReport();});
@@ -1014,7 +1016,17 @@ document.addEventListener('keydown',e=>{
   else if(e.key==='x'&&S.open!=null){const r=S.res.rows[S.open];if(isFlag(r)){if(S.sel.has(r.key))S.sel.delete(r.key);else S.sel.add(r.key);const k=S.open;renderTable();const tr=document.querySelector('#tb tr[data-key="'+k+'"]');if(tr)tr.classList.add('cur');}}
 });
 window.addEventListener('resize',sizeKpi);
-go('review');clearResults();renderFiles();renderMap();loadSample();
+/* ---------- work saved in this browser until cleared ---------- */
+const SAVE_KEY='paymatch-saved-v1';
+function saveNow(){try{if(S.sample){localStorage.removeItem(SAVE_KEY);return;}
+  localStorage.setItem(SAVE_KEY,JSON.stringify({files:S.files,force:[...S.force],block:[...S.block],trk:TRK,mem:MEM,nid:S.nid}));}
+  catch(e){$('#srcNote').textContent='Could not save this work in this browser (storage is full or blocked). It will be lost when the tab closes.';}}
+let _saveT=null;function persist(){clearTimeout(_saveT);_saveT=setTimeout(saveNow,300);}
+function restoreSaved(){try{const d=JSON.parse(localStorage.getItem(SAVE_KEY)||'null');if(!d||![].concat(d.files.bank,d.files.pay,d.files.led).length)return false;
+  S.files=d.files;S.force=new Map(d.force);S.block=new Set(d.block);Object.assign(TRK,d.trk||{});Object.assign(MEM,d.mem||{});S.nid=d.nid||S.nid;S.sample=false;return true;}catch(e){return false;}}
+window.addEventListener('pagehide',()=>{clearTimeout(_saveT);saveNow();});
+go('review');clearResults();renderFiles();renderMap();
+if(restoreSaved()){renderFiles();renderMap();run();toast('Restored your last reconciliation from this browser');}else loadSample();
 
 }
 </script>
